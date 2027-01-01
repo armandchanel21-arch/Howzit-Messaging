@@ -1,0 +1,2588 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#11161C" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Howzit" />
+  <meta name="description" content="Howzit — slick blue Android-installable messaging app." />
+  <title>Howzit</title>
+
+  <!-- Embedded SVG App Icon for Android Home Screen / Favicons -->
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <!-- Inline Web App Manifest for Android Installability -->
+  <link rel="manifest" id="pwa-manifest" href="./manifest.json" />
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      --bg-app: #0B0E11;
+      --bg-rail: #0E1216;
+      --bg-sidebar: #11161C;
+      --bg-panel: #0D1116;
+      --bg-header: rgba(17, 22, 28, 0.94);
+      --bg-input: #182028;
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --bg-active: rgba(59, 130, 246, 0.14);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(96, 165, 250, 0.32);
+      --text-primary: #F1F5F9;
+      --text-secondary: #9AA5B4;
+      --text-muted: #6B7785;
+      --accent: #2563EB;
+      --accent-hover: #3B82F6;
+      --accent-cyan: #60A5FA;
+      --accent-soft: rgba(37, 99, 235, 0.15);
+      --bubble-in: #1A222B;
+      --bubble-in-text: #EDF2F7;
+      --bubble-out: #1E40AF;
+      --bubble-out-text: #FFFFFF;
+      --badge-bg: #2563EB;
+      --badge-text: #FFFFFF;
+      --online-dot: #60A5FA;
+      --missed-color: #FB7185;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    html.light {
+      --bg-app: #F3F4F6;
+      --bg-rail: #EAECEF;
+      --bg-sidebar: #FFFFFF;
+      --bg-panel: #F7F8FA;
+      --bg-header: rgba(255, 255, 255, 0.95);
+      --bg-input: #F1F3F5;
+      --bg-hover: rgba(17, 24, 39, 0.04);
+      --bg-active: rgba(37, 99, 235, 0.09);
+      --border-subtle: rgba(17, 24, 39, 0.08);
+      --border-strong: rgba(37, 99, 235, 0.28);
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --accent: #2563EB;
+      --accent-hover: #1D4ED8;
+      --accent-cyan: #2563EB;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --bubble-in: #FFFFFF;
+      --bubble-in-text: #111827;
+      --bubble-out: #2563EB;
+      --bubble-out-text: #FFFFFF;
+      --badge-bg: #2563EB;
+      --badge-text: #FFFFFF;
+      --online-dot: #2563EB;
+      --missed-color: #E11D48;
+      --shadow-card: 0 10px 28px rgba(17, 24, 39, 0.1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(125, 165, 220, 0.24); border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.42); }
+
+    .wp-ocean-dots {
+      background-color: var(--bg-panel);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .wp-aurora {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.09), transparent 42%),
+        radial-gradient(circle at 80% 80%, rgba(148, 163, 184, 0.06), transparent 45%),
+        var(--bg-panel);
+    }
+    .wp-grid {
+      background-color: var(--bg-panel);
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 30px 30px;
+    }
+    .wp-solid { background: var(--bg-panel); }
+
+    html.light .wp-ocean-dots {
+      background-image: radial-gradient(rgba(17, 24, 39, 0.065) 1px, transparent 1px);
+    }
+
+    .bubble-in {
+      background: var(--bubble-in);
+      color: var(--bubble-in-text);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px 16px 16px 4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .bubble-out {
+      background: var(--bubble-out);
+      color: var(--bubble-out-text);
+      border-radius: 16px 16px 4px 16px;
+      box-shadow: 0 4px 14px rgba(15, 98, 254, 0.26);
+    }
+
+    .msg-row:hover .msg-actions,
+    .msg-row:focus-within .msg-actions {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .msg-actions {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.5); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar.playing { animation: wavePulse 0.65s infinite ease-in-out; }
+
+    @keyframes ringPulse {
+      0% { transform: scale(1); opacity: 0.55; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    .call-ring { animation: ringPulse 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .pop-in { animation: popIn 0.18s ease-out forwards; }
+
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .rec-dot { animation: recPulse 1s infinite ease-in-out; }
+
+    .search-hit {
+      background: rgba(56, 189, 248, 0.35);
+      color: inherit;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .safe-top { padding-top: env(safe-area-inset-top, 0px); }
+
+    .glass-header {
+      background: var(--bg-header);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .status-ring-unseen { background: linear-gradient(135deg, #38BDF8 0%, #1D7BFF 55%, #6366F1 100%); }
+    .status-ring-seen { background: rgba(125, 155, 195, 0.35); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @media (max-width: 767px) {
+      #app-shell.mobile-chat-open #sidebar-pane { display: none; }
+      #app-shell.mobile-chat-open #main-pane { display: flex; }
+      #app-shell:not(.mobile-chat-open) #main-pane { display: none; }
+    }
+  </style>
+</head>
+<body class="antialiased select-none sm:select-auto">
+
+  <!-- FIRST-LAUNCH GOOGLE / FIREBASE AUTH SCREEN -->
+  <div id="onboarding-screen" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-5 wp-aurora">
+    <div class="w-full max-w-sm rounded-3xl border p-6 sm:p-7 pop-in" style="background: var(--bg-sidebar); border-color: var(--border-strong); box-shadow: var(--shadow-card);">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-3 shadow-xl" style="background: linear-gradient(135deg, #38BDF8 0%, #1D7BFF 55%, #1E3A8A 100%);">
+          <svg class="w-9 h-9" viewBox="0 0 64 64" fill="none">
+            <path d="M12 16a8 8 0 0 1 8-8h24a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H28l-11 10v-10h-1a4 4 0 0 1-4-4V16z" fill="#fff"/>
+            <path d="M24 19v16M40 19v16M24 27h16" stroke="#0F62FE" stroke-width="4.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight" style="color: var(--text-primary);">Sign in to Howzit</h1>
+        <p class="text-xs mt-1.5" style="color: var(--text-secondary);">No phone number needed — sign in with Google.</p>
+      </div>
+
+      <!-- Primary Google Sign-In button -->
+      <button id="google-signin-btn" type="button" class="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-3 bg-white text-slate-900 border border-slate-200 shadow-sm hover:bg-slate-50 transition-colors">
+        <svg class="w-4.5 h-4.5" width="18" height="18" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span id="google-signin-label">Continue with Google</span>
+      </button>
+
+      <div class="flex items-center gap-3 my-4">
+        <div class="flex-1 h-px" style="background: var(--border-subtle);"></div>
+        <span class="text-[11px] uppercase tracking-wider" style="color: var(--text-muted);">or email</span>
+        <div class="flex-1 h-px" style="background: var(--border-subtle);"></div>
+      </div>
+
+      <form id="onboarding-form" class="space-y-3">
+        <div>
+          <label class="text-xs font-semibold block mb-1" style="color: var(--text-secondary);">Display name</label>
+          <input id="ob-name" type="text" required placeholder="Your name" class="w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none focus:border-blue-500" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-primary);" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold block mb-1" style="color: var(--text-secondary);">Google / Email address</label>
+          <input id="ob-email" type="email" required placeholder="you@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none focus:border-blue-500" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-primary);" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold text-white shadow transition-opacity hover:opacity-95" style="background: var(--accent);">
+          Sign in with Email
+        </button>
+      </form>
+
+      <div class="mt-4 pt-3 border-t flex items-center justify-between gap-2 text-[11px]" style="border-color: var(--border-subtle);">
+        <span id="ob-fb-status" style="color: var(--text-muted);">Firebase: Not connected</span>
+        <button id="ob-fb-config-btn" type="button" class="font-semibold hover:underline" style="color: var(--accent-cyan);">Connect Firebase</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-shell" class="flex h-screen w-screen overflow-hidden relative" style="background: var(--bg-app);">
+
+    <!-- DESKTOP LEFT NAVIGATION RAIL -->
+    <nav id="desktop-rail" aria-label="Primary navigation" class="hidden md:flex flex-col items-center justify-between w-[68px] shrink-0 py-4 border-r safe-top safe-bottom" style="background: var(--bg-rail); border-color: var(--border-subtle);">
+      <div class="flex flex-col items-center gap-2">
+        <button id="brand-btn" title="Howzit" class="w-11 h-11 rounded-2xl flex items-center justify-center mb-3 shadow-lg transition-transform hover:scale-105" style="background: linear-gradient(135deg, #38BDF8 0%, #1D7BFF 55%, #1E3A8A 100%);">
+          <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none">
+            <path d="M12 16a8 8 0 0 1 8-8h24a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H28l-11 10v-10h-1a4 4 0 0 1-4-4V16z" fill="#fff"/>
+            <path d="M24 19v16M40 19v16M24 27h16" stroke="#0F62FE" stroke-width="4.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <button data-nav="chats" class="rail-btn relative w-11 h-11 rounded-xl flex items-center justify-center transition-colors" title="Chats">
+          <i data-lucide="message-circle" class="w-5 h-5"></i>
+          <span id="rail-unread-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center shadow" style="background: var(--badge-bg); color: var(--badge-text);">0</span>
+        </button>
+
+        <button data-nav="updates" class="rail-btn relative w-11 h-11 rounded-xl flex items-center justify-center transition-colors" title="Updates (Status & Channels)">
+          <i data-lucide="circle-dashed" class="w-5 h-5"></i>
+          <span id="rail-status-dot" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full border-2" style="background: var(--accent-cyan); border-color: var(--bg-rail);"></span>
+        </button>
+
+        <button data-nav="communities" class="rail-btn w-11 h-11 rounded-xl flex items-center justify-center transition-colors" title="Communities">
+          <i data-lucide="users" class="w-5 h-5"></i>
+        </button>
+
+        <button data-nav="calls" class="rail-btn relative w-11 h-11 rounded-xl flex items-center justify-center transition-colors" title="Calls">
+          <i data-lucide="phone" class="w-5 h-5"></i>
+          <span id="rail-missed-badge" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full border-2" style="background: var(--missed-color); border-color: var(--bg-rail);"></span>
+        </button>
+
+        <div class="w-7 h-px my-2" style="background: var(--border-subtle);"></div>
+
+        <button id="rail-starred-btn" class="w-11 h-11 rounded-xl flex items-center justify-center transition-colors" style="color: var(--text-secondary);" title="Starred messages">
+          <i data-lucide="star" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-center gap-2">
+        <button id="rail-install-btn" class="w-11 h-11 rounded-xl flex items-center justify-center transition-colors" style="color: var(--accent-cyan);" title="Install Howzit on Android">
+          <i data-lucide="download" class="w-5 h-5"></i>
+        </button>
+
+        <button id="rail-theme-btn" class="w-11 h-11 rounded-xl flex items-center justify-center transition-colors" style="color: var(--text-secondary);" title="Toggle theme">
+          <i data-lucide="sun" class="w-5 h-5 dark-only-icon"></i>
+          <i data-lucide="moon" class="w-5 h-5 light-only-icon hidden"></i>
+        </button>
+
+        <button data-nav="settings" class="rail-btn w-11 h-11 rounded-xl flex items-center justify-center transition-colors" title="Settings">
+          <i data-lucide="settings" class="w-5 h-5"></i>
+        </button>
+
+        <button id="rail-profile-btn" class="w-9 h-9 mt-1 rounded-full text-xs font-bold flex items-center justify-center text-white shadow ring-2 ring-sky-400/30 transition-transform hover:scale-105" title="My Profile">
+          HZ
+        </button>
+      </div>
+    </nav>
+
+    <!-- SIDEBAR PANE -->
+    <aside id="sidebar-pane" class="flex flex-col w-full md:w-[370px] lg:w-[400px] shrink-0 h-full border-r relative" style="background: var(--bg-sidebar); border-color: var(--border-subtle);">
+
+      <!-- Android Install Bar -->
+      <div id="install-banner" class="hidden items-center justify-between gap-2 px-3.5 py-2 text-xs border-b safe-top" style="background: var(--bg-input); border-color: var(--border-subtle);">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 text-white" style="background: var(--accent);">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          </span>
+          <span class="truncate font-medium" style="color: var(--text-primary);">Install <strong>Howzit</strong> on Android</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="banner-install-btn" class="px-2.5 py-1 rounded-lg font-semibold text-white text-[11px]" style="background: var(--accent);">Install</button>
+          <button id="banner-close-btn" class="p-1 rounded-lg opacity-70 hover:opacity-100" aria-label="Dismiss install banner">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- SIDEBAR HEADER -->
+      <header class="flex items-center justify-between px-4 py-3 border-b glass-header shrink-0 z-20" style="border-color: var(--border-subtle);">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="md:hidden w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow" style="background: linear-gradient(135deg, #38BDF8 0%, #1D7BFF 60%, #1E3A8A 100%);">
+            <svg width="18" height="18" viewBox="0 0 64 64" fill="none">
+              <path d="M12 16a8 8 0 0 1 8-8h24a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H28l-11 10v-10h-1a4 4 0 0 1-4-4V16z" fill="#fff"/>
+              <path d="M24 19v16M40 19v16M24 27h16" stroke="#0F62FE" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h1 id="sidebar-title" class="text-xl font-bold tracking-tight truncate" style="color: var(--text-primary);">Howzit</h1>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <button id="header-camera-btn" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-sky-500/10" style="color: var(--text-secondary);" title="Post Status Update">
+            <i data-lucide="camera" class="w-[19px] h-[19px]"></i>
+          </button>
+          <button id="header-theme-btn" class="md:hidden w-9 h-9 rounded-xl flex items-center justify-center hover:bg-sky-500/10" style="color: var(--text-secondary);" title="Toggle theme">
+            <i data-lucide="sun" class="w-[19px] h-[19px] dark-only-icon"></i>
+            <i data-lucide="moon" class="w-[19px] h-[19px] light-only-icon hidden"></i>
+          </button>
+          <div class="relative">
+            <button id="sidebar-menu-btn" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-sky-500/10" style="color: var(--text-secondary);" title="More options">
+              <i data-lucide="more-vertical" class="w-[19px] h-[19px]"></i>
+            </button>
+            <div id="sidebar-menu-dropdown" class="hidden absolute right-0 top-11 w-52 rounded-2xl py-1.5 border z-50 pop-in" style="background: var(--bg-sidebar); border-color: var(--border-strong); box-shadow: var(--shadow-card);">
+              <button data-menu="new-chat" class="w-full px-4 py-2.5 text-left text-sm flex items-center gap-3 hover:bg-sky-500/10">
+                <i data-lucide="message-square-plus" class="w-4 h-4 text-sky-400"></i> New chat
+              </button>
+              <button data-menu="new-group" class="w-full px-4 py-2.5 text-left text-sm flex items-center gap-3 hover:bg-sky-500/10">
+                <i data-lucide="users" class="w-4 h-4 text-sky-400"></i> New group
+              </button>
+              <button data-menu="new-channel" class="w-full px-4 py-2.5 text-left text-sm flex items-center gap-3 hover:bg-sky-500/10">
+                <i data-lucide="radio" class="w-4 h-4 text-sky-400"></i> New channel
+              </button>
+              <button data-menu="new-community" class="w-full px-4 py-2.5 text-left text-sm flex items-center gap-3 hover:bg-sky-500/10">
+                <i data-lucide="network" class="w-4 h-4 text-sky-400"></i> New community
+              </button>
+              <button data-menu="starred" class="w-full px-4 py-2.5 text-left text-sm flex items-center gap-3 hover:bg-sky-500/10">
+                <i data-lucide="star" class="w-4 h-4 text-sky-400"></i> Starred messages
+              </button>
+              <button data-menu="install" class="w-full px-4 py-2.5 text-left text-sm flex items-center gap-3 hover:bg-sky-500/10">
+                <i data-lucide="download" class="w-4 h-4 text-sky-400"></i> Install on Android
+              </button>
+              <div class="my-1 border-t" style="border-color: var(--border-subtle);"></div>
+              <button data-menu="settings" class="w-full px-4 py-2.5 text-left text-sm flex items-center gap-3 hover:bg-sky-500/10">
+                <i data-lucide="settings" class="w-4 h-4 text-sky-400"></i> Settings
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- TAB CONTENT AREA -->
+      <div id="sidebar-content" class="flex-1 overflow-y-auto custom-scroll relative pb-20 md:pb-4"></div>
+
+      <!-- FLOATING ACTION BUTTON -->
+      <button id="sidebar-fab" class="absolute right-4 bottom-20 md:bottom-5 w-14 h-14 rounded-2xl text-white flex items-center justify-center shadow-xl transition-transform hover:scale-105 active:scale-95 z-20" style="background: linear-gradient(135deg, #38BDF8 0%, #1D7BFF 60%, #1D4ED8 100%); box-shadow: 0 10px 24px rgba(29, 123, 255, 0.42);" title="New Chat">
+        <i data-lucide="message-square-plus" class="w-6 h-6"></i>
+      </button>
+
+      <!-- MOBILE BOTTOM NAVIGATION BAR -->
+      <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 flex items-center justify-around border-t glass-header safe-bottom z-30 h-[62px]" style="border-color: var(--border-subtle);">
+        <button data-nav="chats" class="mnav-btn flex flex-col items-center justify-center gap-0.5 flex-1 h-full relative">
+          <span class="mnav-pill px-4 py-1 rounded-full relative flex items-center justify-center transition-colors">
+            <i data-lucide="message-circle" class="w-5 h-5"></i>
+            <span id="mob-unread-badge" class="hidden absolute -top-1 right-1 min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-bold flex items-center justify-center" style="background: var(--badge-bg); color: var(--badge-text);">0</span>
+          </span>
+          <span class="text-[11px] font-medium">Chats</span>
+        </button>
+
+        <button data-nav="updates" class="mnav-btn flex flex-col items-center justify-center gap-0.5 flex-1 h-full relative">
+          <span class="mnav-pill px-4 py-1 rounded-full relative flex items-center justify-center transition-colors">
+            <i data-lucide="circle-dashed" class="w-5 h-5"></i>
+            <span id="mob-status-dot" class="hidden absolute top-0.5 right-3 w-2 h-2 rounded-full" style="background: var(--accent-cyan);"></span>
+          </span>
+          <span class="text-[11px] font-medium">Updates</span>
+        </button>
+
+        <button data-nav="communities" class="mnav-btn flex flex-col items-center justify-center gap-0.5 flex-1 h-full">
+          <span class="mnav-pill px-4 py-1 rounded-full flex items-center justify-center transition-colors">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </span>
+          <span class="text-[11px] font-medium">Groups</span>
+        </button>
+
+        <button data-nav="calls" class="mnav-btn flex flex-col items-center justify-center gap-0.5 flex-1 h-full relative">
+          <span class="mnav-pill px-4 py-1 rounded-full relative flex items-center justify-center transition-colors">
+            <i data-lucide="phone" class="w-5 h-5"></i>
+            <span id="mob-missed-dot" class="hidden absolute top-0.5 right-3 w-2 h-2 rounded-full" style="background: var(--missed-color);"></span>
+          </span>
+          <span class="text-[11px] font-medium">Calls</span>
+        </button>
+
+        <button data-nav="settings" class="mnav-btn flex flex-col items-center justify-center gap-0.5 flex-1 h-full">
+          <span class="mnav-pill px-4 py-1 rounded-full flex items-center justify-center transition-colors">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+          </span>
+          <span class="text-[11px] font-medium">Settings</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- MAIN CHAT / WELCOME PANE -->
+    <main id="main-pane" class="flex-1 flex flex-col h-full min-w-0 relative overflow-hidden" style="background: var(--bg-panel);">
+      <!-- Empty state (when no chat selected) -->
+      <div id="welcome-screen" class="flex-1 flex flex-col items-center justify-center p-8 text-center wp-aurora">
+        <div class="w-24 h-24 rounded-3xl flex items-center justify-center mb-6 shadow-2xl" style="background: linear-gradient(135deg, #38BDF8 0%, #1D7BFF 55%, #1E3A8A 100%); box-shadow: 0 18px 42px rgba(29, 123, 255, 0.35);">
+          <svg class="w-14 h-14" viewBox="0 0 64 64" fill="none">
+            <path d="M12 16a8 8 0 0 1 8-8h24a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H28l-11 10v-10h-1a4 4 0 0 1-4-4V16z" fill="#fff"/>
+            <path d="M24 19v16M40 19v16M24 27h16" stroke="#0F62FE" stroke-width="4.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 class="text-2xl font-bold mb-2">Howzit</h2>
+        <p class="text-sm max-w-md mb-6 leading-relaxed" style="color: var(--text-secondary);">
+          Add a contact or create a group to start messaging with text, real voice notes, photos, documents, polls, reactions, and status updates.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button id="welcome-new-chat-btn" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white flex items-center gap-2 shadow-lg transition-transform hover:scale-105" style="background: var(--accent);">
+            <i data-lucide="message-square-plus" class="w-4 h-4"></i> New chat
+          </button>
+          <button id="welcome-new-group-btn" class="px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 border transition-colors hover:bg-sky-500/10" style="border-color: var(--border-strong); color: var(--accent-cyan);">
+            <i data-lucide="users" class="w-4 h-4"></i> New group
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Chat Container -->
+      <div id="chat-room" class="hidden flex-1 flex flex-col h-full min-h-0 relative">
+        <header id="chat-header" class="flex items-center justify-between px-3 md:px-4 py-2.5 border-b glass-header shrink-0 z-20 safe-top" style="border-color: var(--border-subtle);">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <button id="chat-back-btn" class="md:hidden w-9 h-9 -ml-1 rounded-xl flex items-center justify-center shrink-0 hover:bg-sky-500/10" style="color: var(--text-primary);" aria-label="Back to chats">
+              <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+            <button id="chat-contact-trigger" class="flex items-center gap-3 min-w-0 text-left flex-1 rounded-xl py-1 px-1 -mx-1 hover:bg-sky-500/5">
+              <div id="chat-header-avatar" class="relative shrink-0"></div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span id="chat-header-name" class="font-semibold text-[15px] truncate"></span>
+                  <span id="chat-header-badges" class="flex items-center gap-1 shrink-0"></span>
+                </div>
+                <p id="chat-header-subtitle" class="text-xs truncate" style="color: var(--text-secondary);"></p>
+              </div>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-0.5 sm:gap-1 shrink-0">
+            <button id="chat-video-btn" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-sky-500/10" style="color: var(--accent-cyan);" title="Video call">
+              <i data-lucide="video" class="w-[19px] h-[19px]"></i>
+            </button>
+            <button id="chat-voice-btn" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-sky-500/10" style="color: var(--accent-cyan);" title="Voice call">
+              <i data-lucide="phone" class="w-[18px] h-[18px]"></i>
+            </button>
+            <button id="chat-search-btn" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-sky-500/10" style="color: var(--text-secondary);" title="Search in chat">
+              <i data-lucide="search" class="w-[18px] h-[18px]"></i>
+            </button>
+            <div class="relative">
+              <button id="chat-menu-btn" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-sky-500/10" style="color: var(--text-secondary);" title="Chat options">
+                <i data-lucide="more-vertical" class="w-[19px] h-[19px]"></i>
+              </button>
+              <div id="chat-menu-dropdown" class="hidden absolute right-0 top-11 w-56 rounded-2xl py-1.5 border z-50 pop-in" style="background: var(--bg-sidebar); border-color: var(--border-strong); box-shadow: var(--shadow-card);">
+                <button data-cmenu="info" class="w-full px-4 py-2.5 text-left text-sm flex items-center gap-3 hover:bg-sky-500/10">
+                  <i data-lucide="info" class="w-4 h-4 text-sky-400"></i> Contact / group info
+                </button>
+                <button data-cmenu="pin" class="w-full px-4 py-2.5 text-left text-sm flex items-center gap-3 hover:bg-sky-500/10">
+                  <i data-lucide="pin" class="w-4 h-4 text-sky-400"></i> <span id="cmenu-pin-label">Pin chat</span>
+                </button>
+                <button data-cmenu="mute" class="w-full px-4 py-2.5 text-left text-sm flex items-center gap-3 hover:bg-sky-500/10">
+                  <i data-lucide="bell-off" class="w-4 h-4 text-sky-400"></i> <span id="cmenu-mute-label">Mute notifications</span>
+                </button>
+                <button data-cmenu="disappearing" class="w-full px-4 py-2.5 text-left text-sm flex items-center gap-3 hover:bg-sky-500/10">
+                  <i data-lucide="timer" class="w-4 h-4 text-sky-400"></i> <span id="cmenu-disappear-label">Disappearing msgs</span>
+                </button>
+                <button data-cmenu="archive" class="w-full px-4 py-2.5 text-left text-sm flex items-center gap-3 hover:bg-sky-500/10">
+                  <i data-lucide="archive" class="w-4 h-4 text-sky-400"></i> <span id="cmenu-archive-label">Archive chat</span>
+                </button>
+                <div class="my-1 border-t" style="border-color: var(--border-subtle);"></div>
+                <button data-cmenu="clear" class="w-full px-4 py-2.5 text-left text-sm flex items-center gap-3 hover:bg-rose-500/10 text-rose-400">
+                  <i data-lucide="eraser" class="w-4 h-4"></i> Clear messages
+                </button>
+                <button data-cmenu="delete-chat" class="w-full px-4 py-2.5 text-left text-sm flex items-center gap-3 hover:bg-rose-500/10 text-rose-400">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i> Delete chat
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- In-Chat Search Bar -->
+        <div id="in-chat-search-bar" class="hidden items-center gap-2 px-4 py-2 border-b shrink-0 z-10" style="background: var(--bg-sidebar); border-color: var(--border-subtle);">
+          <i data-lucide="search" class="w-4 h-4 shrink-0" style="color: var(--text-muted);"></i>
+          <input id="in-chat-search-input" type="text" placeholder="Search messages in this chat..." class="flex-1 bg-transparent text-sm outline-none" style="color: var(--text-primary);" />
+          <span id="in-chat-search-count" class="text-xs whitespace-nowrap" style="color: var(--text-muted);"></span>
+          <button id="in-chat-search-close" class="p-1 rounded-lg hover:bg-sky-500/10" style="color: var(--text-secondary);">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Messages Scroll Area -->
+        <div id="messages-area" class="flex-1 overflow-y-auto custom-scroll px-3 sm:px-6 md:px-10 py-4 space-y-2.5 wp-ocean-dots relative"></div>
+
+        <!-- Scroll to Bottom Button -->
+        <button id="scroll-bottom-btn" class="hidden absolute right-5 bottom-24 w-10 h-10 rounded-full flex items-center justify-center border shadow-lg z-20 transition-transform hover:scale-105" style="background: var(--bg-sidebar); border-color: var(--border-strong); color: var(--accent-cyan);">
+          <i data-lucide="chevron-down" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Reply Preview Bar -->
+        <div id="reply-bar" class="hidden items-center gap-3 px-4 py-2 border-t shrink-0" style="background: var(--bg-sidebar); border-color: var(--border-subtle);">
+          <div class="w-1 self-stretch rounded-full shrink-0" style="background: var(--accent-cyan);"></div>
+          <div class="min-w-0 flex-1">
+            <div id="reply-bar-sender" class="text-xs font-semibold truncate" style="color: var(--accent-cyan);"></div>
+            <div id="reply-bar-text" class="text-xs truncate" style="color: var(--text-secondary);"></div>
+          </div>
+          <button id="reply-bar-cancel" class="p-1.5 rounded-lg hover:bg-sky-500/10" style="color: var(--text-muted);">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Attachment Picker Popover -->
+        <div id="attach-popover" class="hidden absolute bottom-[74px] left-3 sm:left-5 w-72 rounded-2xl p-3 border z-30 pop-in" style="background: var(--bg-sidebar); border-color: var(--border-strong); box-shadow: var(--shadow-card);">
+          <div class="grid grid-cols-3 gap-2">
+            <button data-attach="photo" class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl hover:bg-sky-500/10">
+              <span class="w-11 h-11 rounded-full flex items-center justify-center text-white" style="background: linear-gradient(135deg, #38BDF8, #0284C7);">
+                <i data-lucide="image" class="w-5 h-5"></i>
+              </span>
+              <span class="text-[11px] font-medium">Photo</span>
+            </button>
+            <button data-attach="document" class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl hover:bg-sky-500/10">
+              <span class="w-11 h-11 rounded-full flex items-center justify-center text-white" style="background: linear-gradient(135deg, #6366F1, #4338CA);">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
+              </span>
+              <span class="text-[11px] font-medium">Document</span>
+            </button>
+            <button data-attach="poll" class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl hover:bg-sky-500/10">
+              <span class="w-11 h-11 rounded-full flex items-center justify-center text-white" style="background: linear-gradient(135deg, #0EA5E9, #1D4ED8);">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+              </span>
+              <span class="text-[11px] font-medium">Poll</span>
+            </button>
+            <button data-attach="location" class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl hover:bg-sky-500/10">
+              <span class="w-11 h-11 rounded-full flex items-center justify-center text-white" style="background: linear-gradient(135deg, #06B6D4, #0E7490);">
+                <i data-lucide="map-pin" class="w-5 h-5"></i>
+              </span>
+              <span class="text-[11px] font-medium">Location</span>
+            </button>
+            <button data-attach="contact" class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl hover:bg-sky-500/10">
+              <span class="w-11 h-11 rounded-full flex items-center justify-center text-white" style="background: linear-gradient(135deg, #3B82F6, #1E40AF);">
+                <i data-lucide="user-round" class="w-5 h-5"></i>
+              </span>
+              <span class="text-[11px] font-medium">Contact</span>
+            </button>
+          </div>
+          <input id="photo-file-input" type="file" accept="image/*" class="hidden" />
+          <input id="doc-file-input" type="file" class="hidden" />
+          <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+
+        <!-- Emoji Picker Popover -->
+        <div id="emoji-popover" class="hidden absolute bottom-[74px] left-3 sm:left-5 w-72 rounded-2xl p-3 border z-30 pop-in" style="background: var(--bg-sidebar); border-color: var(--border-strong); box-shadow: var(--shadow-card);">
+          <div class="text-[11px] font-semibold mb-2 px-1" style="color: var(--text-muted);">Emojis</div>
+          <div id="emoji-grid" class="grid grid-cols-7 gap-1 text-xl"></div>
+        </div>
+
+        <!-- Composer Bar -->
+        <footer class="px-2.5 sm:px-4 py-2.5 border-t glass-header shrink-0 z-20 safe-bottom" style="border-color: var(--border-subtle);">
+          <div id="composer-normal" class="flex items-end gap-2">
+            <div class="flex-1 flex items-end gap-1 rounded-2xl px-2 py-1.5 border transition-colors focus-within:border-sky-400/60" style="background: var(--bg-input); border-color: var(--border-subtle);">
+              <button id="composer-emoji-btn" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 hover:bg-sky-500/10" style="color: var(--text-secondary);" title="Emoji">
+                <i data-lucide="smile" class="w-5 h-5"></i>
+              </button>
+              <textarea id="composer-input" rows="1" placeholder="Type a message..." class="flex-1 bg-transparent text-[14.5px] leading-snug py-2 px-1 outline-none resize-none max-h-28 custom-scroll" style="color: var(--text-primary);"></textarea>
+              <button id="composer-attach-btn" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 hover:bg-sky-500/10" style="color: var(--text-secondary);" title="Attach">
+                <i data-lucide="paperclip" class="w-5 h-5"></i>
+              </button>
+              <button id="composer-cam-btn" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 hover:bg-sky-500/10" style="color: var(--text-secondary);" title="Send photo">
+                <i data-lucide="camera" class="w-5 h-5"></i>
+              </button>
+            </div>
+            <button id="composer-action-btn" class="w-11 h-11 rounded-2xl text-white flex items-center justify-center shrink-0 shadow-lg transition-transform active:scale-95" style="background: linear-gradient(135deg, #38BDF8 0%, #1D7BFF 65%, #1D4ED8 100%);" title="Voice note">
+              <i data-lucide="mic" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <div id="composer-recording" class="hidden items-center justify-between gap-3 px-3 py-2 rounded-2xl border" style="background: var(--bg-input); border-color: rgba(56,189,248,0.4);">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 rec-dot"></span>
+              <span id="rec-timer" class="text-sm font-mono font-semibold">0:00</span>
+              <span id="rec-status-label" class="text-xs hidden sm:inline" style="color: var(--text-secondary);">Recording...</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="rec-cancel-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10">Delete</button>
+              <button id="rec-send-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white flex items-center gap-1.5" style="background: var(--accent);">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i> Send
+              </button>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </main>
+
+    <!-- CALL OVERLAY -->
+    <div id="call-overlay" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-between p-8 text-white" style="background: radial-gradient(circle at 50% 25%, #1E293B 0%, #0F141A 55%, #070A0D 100%);">
+      <div class="flex flex-col items-center gap-2 mt-4 safe-top">
+        <div class="flex items-center gap-2 text-xs px-3 py-1 rounded-full bg-white/10 backdrop-blur border border-white/15">
+          <i data-lucide="lock" class="w-3.5 h-3.5 text-sky-300"></i>
+          <span id="call-type-label">Howzit Voice Call</span>
+        </div>
+        <h2 id="call-name" class="text-2xl sm:text-3xl font-bold mt-2 tracking-tight"></h2>
+        <p id="call-status" class="text-sm text-sky-200/80 font-medium">Connect a signaling server for live calls</p>
+      </div>
+
+      <div class="relative flex items-center justify-center my-8">
+        <div class="call-ring absolute w-40 h-40 rounded-full border-2 border-sky-400/50"></div>
+        <div class="call-ring absolute w-40 h-40 rounded-full border-2 border-cyan-300/40" style="animation-delay: 0.9s;"></div>
+        <div id="call-avatar" class="w-32 h-32 rounded-full text-4xl font-bold flex items-center justify-center shadow-2xl border-4 border-sky-300/40 relative z-10"></div>
+        <div id="call-video-badge" class="hidden absolute -bottom-3 px-3 py-1 rounded-full text-xs font-semibold bg-sky-500 text-white shadow-lg z-20 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span> Video enabled
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4 sm:gap-5 mb-4 safe-bottom">
+        <button id="call-speaker-btn" class="w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center backdrop-blur" title="Speaker">
+          <i data-lucide="volume-2" class="w-5 h-5"></i>
+        </button>
+        <button id="call-cam-toggle-btn" class="w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center backdrop-blur" title="Toggle Video">
+          <i data-lucide="video" class="w-5 h-5"></i>
+        </button>
+        <button id="call-mute-btn" class="w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center backdrop-blur" title="Mute">
+          <i data-lucide="mic" class="w-5 h-5"></i>
+        </button>
+        <button id="call-end-btn" class="w-14 h-14 rounded-full bg-rose-500 hover:bg-rose-600 flex items-center justify-center shadow-xl shadow-rose-500/35" title="End Call">
+          <i data-lucide="phone-off" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- STATUS STORY VIEWER -->
+    <div id="status-viewer" class="hidden fixed inset-0 z-50 flex flex-col justify-between p-4 sm:p-6 text-white" style="background: #040B17;">
+      <div class="max-w-lg w-full mx-auto flex flex-col gap-3 safe-top z-10">
+        <div id="status-progress-bars" class="flex gap-1.5 w-full"></div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div id="sv-avatar" class="w-10 h-10 rounded-full text-sm font-bold flex items-center justify-center border border-white/20"></div>
+            <div>
+              <div id="sv-name" class="text-sm font-semibold"></div>
+              <div id="sv-time" class="text-[11px] text-sky-200/75"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="sv-delete-btn" class="hidden w-9 h-9 rounded-full hover:bg-rose-500/20 text-rose-300 flex items-center justify-center" title="Delete status">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+            <button id="sv-close-btn" class="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center" title="Close">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative flex-1 flex items-center justify-center max-w-lg w-full mx-auto my-4">
+        <button id="sv-prev-zone" class="absolute inset-y-0 left-0 w-1/3 z-10 cursor-pointer" aria-label="Previous status"></button>
+        <button id="sv-next-zone" class="absolute inset-y-0 right-0 w-1/3 z-10 cursor-pointer" aria-label="Next status"></button>
+        <div id="sv-card" class="w-full h-full min-h-[340px] max-h-[68vh] rounded-3xl p-8 flex flex-col items-center justify-center text-center shadow-2xl border border-white/15 overflow-hidden">
+          <img id="sv-img" class="hidden max-h-[45vh] w-auto rounded-2xl object-contain mb-4" alt="Status image" />
+          <p id="sv-text" class="text-2xl sm:text-3xl font-bold leading-snug tracking-tight"></p>
+          <p id="sv-caption" class="text-sm mt-4 text-sky-100/80"></p>
+        </div>
+      </div>
+      <div class="h-4 safe-bottom"></div>
+    </div>
+
+    <!-- REUSABLE MODAL CONTAINER -->
+    <div id="modal-backdrop" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+      <div class="w-full max-w-md rounded-3xl border overflow-hidden pop-in max-h-[88vh] flex flex-col" style="background: var(--bg-sidebar); border-color: var(--border-strong); box-shadow: var(--shadow-card);">
+        <div class="flex items-center justify-between px-5 py-4 border-b shrink-0" style="border-color: var(--border-subtle);">
+          <h3 id="modal-title" class="font-bold text-base"></h3>
+          <button id="modal-close-btn" class="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-sky-500/10" style="color: var(--text-secondary);">
+            <i data-lucide="x" class="w-4.5 h-4.5"></i>
+          </button>
+        </div>
+        <div id="modal-body" class="p-5 overflow-y-auto custom-scroll text-sm space-y-4"></div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full text-xs font-semibold text-white shadow-2xl flex items-center gap-2 pop-in" style="background: linear-gradient(135deg, #1D7BFF, #0284C7);">
+      <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+      <span id="toast-text"></span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'howzit_clean_state_v2';
+
+      const AVATAR_GRADIENTS = [
+        'linear-gradient(135deg, #38BDF8, #1D7BFF)',
+        'linear-gradient(135deg, #60A5FA, #2563EB)',
+        'linear-gradient(135deg, #22D3EE, #0284C7)',
+        'linear-gradient(135deg, #818CF8, #1D4ED8)',
+        'linear-gradient(135deg, #0EA5E9, #0E7490)',
+        'linear-gradient(135deg, #3B82F6, #1E3A8A)',
+        'linear-gradient(135deg, #67E8F9, #0369A1)'
+      ];
+
+      const QUICK_EMOJIS = [
+        '😀','😂','🥰','😎','🤩','🙌','👏','👍','❤️','🔥','🎉','🚀',
+        '✨','💙','💎','🌊','☕','🍕','🎵','📸','📍','🙏','💯','😮',
+        '😢','🤔','😅','🤝','⚡','🛡️','🥳','👌','✅','💬','📞'
+      ];
+
+      const REACTION_EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+
+      function nowTime() {
+        return new Date().toLocaleTimeString('en-ZA', { hour: '2-digit', minute: '2-digit', hour12: false });
+      }
+
+      function todayLabel() {
+        return new Date().toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+
+      function uid(prefix = 'id') {
+        return prefix + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function defaultState() {
+        return {
+          onboarded: false,
+          profile: {
+            name: '',
+            initials: 'HZ',
+            about: 'Available on Howzit',
+            email: '',
+            photoURL: '',
+            provider: 'email',
+            avatarBg: AVATAR_GRADIENTS[0]
+          },
+          firebaseConfig: null,
+          settings: {
+            theme: 'dark',
+            wallpaper: 'ocean-dots',
+            readReceipts: true,
+            lastSeen: true,
+            sounds: true,
+            installDismissed: false
+          },
+          activeTab: 'chats',
+          chatFilter: 'all',
+          searchQuery: '',
+          showArchived: false,
+          activeChatId: null,
+          chats: [],
+          myStatuses: [],
+          channels: [],
+          communities: [],
+          calls: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && Array.isArray(parsed.chats)) {
+              return { ...defaultState(), ...parsed };
+            }
+          }
+        } catch (e) { /* ignore storage errors */ }
+        return defaultState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) { /* ignore quota errors */ }
+      }
+
+      let state = loadState();
+      let replyDraft = null;
+      let activeChatSearch = '';
+      let deferredInstallPrompt = null;
+      let recInterval = null;
+      let recSeconds = 0;
+      let mediaRecorder = null;
+      let audioChunks = [];
+      let activeAudio = null;
+      let playingVoiceId = null;
+      let voiceSpeed = 1;
+      let callTimer = null;
+      let callSeconds = 0;
+      let activeCallChatId = null;
+      let activeCallVideo = false;
+      let callMuted = false;
+      let callSpeaker = true;
+      let svItemIdx = 0;
+      let audioCtx = null;
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updateInstallBanner();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        state.settings.installDismissed = true;
+        saveState();
+        updateInstallBanner();
+        showToast('Howzit installed!');
+      });
+
+      // Register real service worker for Android Chrome PWA installability
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      function playChime(type) {
+        if (!state.settings.sounds) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          const now = audioCtx.currentTime;
+          if (type === 'send') {
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.start(now);
+            osc.stop(now + 0.12);
+          } else if (type === 'call') {
+            osc.frequency.setValueAtTime(440, now);
+            gain.gain.setValueAtTime(0.04, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+            osc.start(now);
+            osc.stop(now + 0.35);
+          }
+        } catch (e) { /* ignore */ }
+      }
+
+      let toastTimeout = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-text').textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.classList.add('hidden'), 2400);
+        lucide.createIcons();
+      }
+
+      function applyTheme() {
+        const isLight = state.settings.theme === 'light';
+        document.documentElement.classList.toggle('light', isLight);
+        document.documentElement.classList.toggle('dark', !isLight);
+        document.querySelectorAll('.dark-only-icon').forEach(el => el.classList.toggle('hidden', isLight));
+        document.querySelectorAll('.light-only-icon').forEach(el => el.classList.toggle('hidden', !isLight));
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', isLight ? '#FFFFFF' : '#11161C');
+        applyWallpaper();
+        const railProf = document.getElementById('rail-profile-btn');
+        if (railProf) {
+          railProf.style.background = state.profile.avatarBg;
+          railProf.textContent = state.profile.initials || 'HZ';
+        }
+      }
+
+      function applyWallpaper() {
+        const area = document.getElementById('messages-area');
+        if (!area) return;
+        area.classList.remove('wp-ocean-dots', 'wp-aurora', 'wp-grid', 'wp-solid');
+        const map = { 'ocean-dots': 'wp-ocean-dots', 'aurora': 'wp-aurora', 'grid': 'wp-grid', 'solid': 'wp-solid' };
+        area.classList.add(map[state.settings.wallpaper] || 'wp-ocean-dots');
+      }
+
+      function updateInstallBanner() {
+        const banner = document.getElementById('install-banner');
+        if (!state.settings.installDismissed) {
+          banner.classList.remove('hidden');
+          banner.classList.add('flex');
+        } else {
+          banner.classList.add('hidden');
+          banner.classList.remove('flex');
+        }
+      }
+
+      function updateBadges() {
+        const totalUnread = state.chats.filter(c => !c.archived).reduce((sum, c) => sum + (c.unread || 0), 0);
+        ['rail-unread-badge', 'mob-unread-badge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (totalUnread > 0) {
+            el.textContent = totalUnread > 99 ? '99+' : String(totalUnread);
+            el.classList.remove('hidden');
+          } else el.classList.add('hidden');
+        });
+        document.getElementById('rail-status-dot')?.classList.toggle('hidden', state.myStatuses.length === 0);
+        document.getElementById('mob-status-dot')?.classList.toggle('hidden', state.myStatuses.length === 0);
+        const missed = state.calls.filter(c => c.missed).length;
+        document.getElementById('rail-missed-badge')?.classList.toggle('hidden', missed === 0);
+        document.getElementById('mob-missed-dot')?.classList.toggle('hidden', missed === 0);
+      }
+
+      function updateNavHighlight() {
+        const titles = { chats: 'Howzit', updates: 'Updates', communities: 'Communities', calls: 'Calls', settings: 'Settings' };
+        document.getElementById('sidebar-title').textContent = titles[state.activeTab] || 'Howzit';
+        document.querySelectorAll('.rail-btn').forEach(btn => {
+          const active = btn.dataset.nav === state.activeTab;
+          btn.style.background = active ? 'var(--accent-soft)' : 'transparent';
+          btn.style.color = active ? 'var(--accent-cyan)' : 'var(--text-secondary)';
+        });
+        document.querySelectorAll('.mnav-btn').forEach(btn => {
+          const active = btn.dataset.nav === state.activeTab;
+          const pill = btn.querySelector('.mnav-pill');
+          if (pill) {
+            pill.style.background = active ? 'var(--accent-soft)' : 'transparent';
+            pill.style.color = active ? 'var(--accent-cyan)' : 'var(--text-secondary)';
+          }
+          btn.style.color = active ? 'var(--accent-cyan)' : 'var(--text-secondary)';
+        });
+        const fab = document.getElementById('sidebar-fab');
+        if (state.activeTab === 'settings') {
+          fab.classList.add('hidden');
+        } else {
+          fab.classList.remove('hidden');
+          const iconMap = { chats: 'message-square-plus', updates: 'camera', communities: 'plus', calls: 'phone-call' };
+          fab.innerHTML = `<i data-lucide="${iconMap[state.activeTab] || 'plus'}" class="w-6 h-6"></i>`;
+        }
+      }
+
+      function tickIcon(status) {
+        if (status === 'sent') return `<i data-lucide="check" class="w-3.5 h-3.5 inline-block opacity-75"></i>`;
+        if (status === 'delivered') return `<i data-lucide="check-check" class="w-3.5 h-3.5 inline-block opacity-75"></i>`;
+        return `<i data-lucide="check-check" class="w-3.5 h-3.5 inline-block" style="color: #7DD3FC;"></i>`;
+      }
+
+      function avatarHtml(initials, bg, sizeClass = 'w-12 h-12 text-sm', online = false) {
+        return `
+          <div class="relative shrink-0">
+            <div class="${sizeClass} rounded-full flex items-center justify-center font-bold text-white shadow-sm" style="background: ${bg};">${escapeHtml(initials)}</div>
+            ${online ? `<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2" style="background: var(--online-dot); border-color: var(--bg-sidebar);"></span>` : ''}
+          </div>
+        `;
+      }
+
+      function lastMsgPreview(chat) {
+        const m = chat.messages[chat.messages.length - 1];
+        if (!m) return `<span style="color: var(--text-muted);">Tap to start chatting</span>`;
+        const prefix = m.sender === 'me' ? tickIcon(m.status) + ' ' : (chat.isGroup && m.senderName ? `<strong>${escapeHtml(m.senderName)}:</strong> ` : '');
+        if (m.type === 'voice') return `${prefix}<span>🎤 Voice note (${escapeHtml(m.duration || '0:01')})</span>`;
+        if (m.type === 'image') return `${prefix}<span>📷 ${escapeHtml(m.caption || 'Photo')}</span>`;
+        if (m.type === 'doc') return `${prefix}<span>📄 ${escapeHtml(m.fileName || 'Document')}</span>`;
+        if (m.type === 'poll') return `${prefix}<span>📊 Poll: ${escapeHtml(m.question)}</span>`;
+        if (m.type === 'location') return `${prefix}<span>📍 ${escapeHtml(m.place || 'Location')}</span>`;
+        if (m.type === 'contact') return `${prefix}<span>👤 ${escapeHtml(m.contactName || 'Contact')}</span>`;
+        return `${prefix}<span>${escapeHtml(m.text)}</span>`;
+      }
+
+      function renderSidebar() {
+        updateNavHighlight();
+        updateBadges();
+        const container = document.getElementById('sidebar-content');
+        if (state.activeTab === 'chats') renderChatsTab(container);
+        else if (state.activeTab === 'updates') renderUpdatesTab(container);
+        else if (state.activeTab === 'communities') renderCommunitiesTab(container);
+        else if (state.activeTab === 'calls') renderCallsTab(container);
+        else if (state.activeTab === 'settings') renderSettingsTab(container);
+        lucide.createIcons();
+      }
+
+      function renderChatsTab(container) {
+        const q = state.searchQuery.trim().toLowerCase();
+        const archivedCount = state.chats.filter(c => c.archived).length;
+        const baseList = state.chats.filter(c => state.showArchived ? c.archived : !c.archived);
+
+        let filtered = baseList.filter(c => {
+          if (state.chatFilter === 'unread' && !(c.unread > 0)) return false;
+          if (state.chatFilter === 'favorites' && !c.favorite) return false;
+          if (state.chatFilter === 'groups' && !c.isGroup) return false;
+          if (!q) return true;
+          if (c.name.toLowerCase().includes(q) || (c.email || '').toLowerCase().includes(q)) return true;
+          return c.messages.some(m => (m.text || m.question || m.fileName || '').toLowerCase().includes(q));
+        });
+        filtered.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+        const filterPills = ['all', 'unread', 'favorites', 'groups'].map(f => {
+          const active = state.chatFilter === f;
+          return `<button data-filter="${f}" class="filter-pill px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap border" style="background: ${active ? 'var(--accent-soft)' : 'transparent'}; border-color: ${active ? 'var(--border-strong)' : 'var(--border-subtle)'}; color: ${active ? 'var(--accent-cyan)' : 'var(--text-secondary)'};">${f.charAt(0).toUpperCase() + f.slice(1)}</button>`;
+        }).join('');
+
+        let html = `
+          <div class="px-3.5 pt-3 pb-2 space-y-2.5 sticky top-0 z-10" style="background: var(--bg-sidebar);">
+            <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl border focus-within:border-sky-400/50" style="background: var(--bg-input); border-color: var(--border-subtle);">
+              <i data-lucide="search" class="w-4 h-4 shrink-0" style="color: var(--text-muted);"></i>
+              <input id="chat-list-search" type="text" value="${escapeHtml(state.searchQuery)}" placeholder="Search chats or emails..." class="flex-1 bg-transparent text-sm outline-none" style="color: var(--text-primary);" />
+              ${state.searchQuery ? `<button id="clear-list-search" class="p-0.5 rounded hover:bg-sky-500/10" style="color: var(--text-muted);"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">${filterPills}</div>
+          </div>
+        `;
+
+        if (state.showArchived) {
+          html += `<button id="back-from-archived" class="w-full px-4 py-2.5 flex items-center gap-3 text-sm font-semibold border-y hover:bg-sky-500/10" style="border-color: var(--border-subtle); color: var(--accent-cyan);"><i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Chats</button>`;
+        } else if (archivedCount > 0 && !q) {
+          html += `
+            <button id="open-archived-btn" class="w-full px-4 py-2.5 flex items-center justify-between text-sm hover:bg-sky-500/5 border-b" style="border-color: var(--border-subtle);">
+              <span class="flex items-center gap-3 font-medium" style="color: var(--text-secondary);">
+                <span class="w-8 h-8 rounded-xl flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent-cyan);"><i data-lucide="archive" class="w-4 h-4"></i></span>
+                Archived
+              </span>
+              <span class="text-xs font-semibold" style="color: var(--accent-cyan);">${archivedCount}</span>
+            </button>
+          `;
+        }
+
+        if (filtered.length === 0) {
+          html += `
+            <div class="px-6 py-16 text-center">
+              <div class="w-14 h-14 rounded-2xl mx-auto mb-3.5 flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent-cyan);">
+                <i data-lucide="message-circle" class="w-7 h-7"></i>
+              </div>
+              <p class="text-sm font-semibold">${state.chats.length === 0 ? 'No chats yet' : 'No matching chats'}</p>
+              <p class="text-xs mt-1 max-w-[240px] mx-auto leading-relaxed" style="color: var(--text-muted);">
+                ${state.chats.length === 0 ? 'Start a new conversation or create a group using the button below.' : 'Try clearing your search or filter.'}
+              </p>
+              ${state.chats.length === 0 ? `<button id="empty-new-chat-btn" class="mt-4 px-4 py-2 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5" style="background: var(--accent);"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Start new chat</button>` : ''}
+            </div>
+          `;
+        } else {
+          html += `<div class="divide-y" style="border-color: var(--border-subtle);">`;
+          html += filtered.map(c => {
+            const active = state.activeChatId === c.id;
+            const lastMsg = c.messages[c.messages.length - 1];
+            return `
+              <button data-chat-id="${c.id}" class="chat-row w-full flex items-center gap-3 px-4 py-3 text-left transition-colors" style="background: ${active ? 'var(--bg-active)' : 'transparent'};">
+                ${avatarHtml(c.initials, c.avatarBg, 'w-12 h-12 text-sm', false)}
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-[14.5px] truncate">${escapeHtml(c.name)}</span>
+                    <span class="text-[11px] shrink-0 font-medium" style="color: ${c.unread > 0 ? 'var(--accent-cyan)' : 'var(--text-muted)'};">${escapeHtml(lastMsg?.time || '')}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 mt-0.5">
+                    <div class="text-[12.5px] truncate flex-1" style="color: var(--text-secondary);">${lastMsgPreview(c)}</div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      ${c.disappearing ? `<i data-lucide="timer" class="w-3.5 h-3.5 opacity-60" style="color: var(--accent-cyan);"></i>` : ''}
+                      ${c.muted ? `<i data-lucide="bell-off" class="w-3.5 h-3.5 opacity-55" style="color: var(--text-muted);"></i>` : ''}
+                      ${c.pinned ? `<i data-lucide="pin" class="w-3.5 h-3.5 opacity-65" style="color: var(--accent-cyan);"></i>` : ''}
+                      ${c.unread > 0 ? `<span class="min-w-[20px] h-[20px] px-1.5 rounded-full text-[11px] font-bold flex items-center justify-center" style="background: var(--badge-bg); color: var(--badge-text);">${c.unread}</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+              </button>
+            `;
+          }).join('');
+          html += `</div>`;
+        }
+
+        container.innerHTML = html;
+
+        document.getElementById('chat-list-search')?.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          const pos = e.target.selectionStart;
+          renderChatsTab(container);
+          lucide.createIcons();
+          const ni = document.getElementById('chat-list-search');
+          if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
+        });
+        document.getElementById('clear-list-search')?.addEventListener('click', () => { state.searchQuery = ''; renderSidebar(); });
+        document.getElementById('empty-new-chat-btn')?.addEventListener('click', () => openNewChatModal(false));
+        container.querySelectorAll('.filter-pill').forEach(btn => btn.addEventListener('click', () => { state.chatFilter = btn.dataset.filter; renderSidebar(); }));
+        document.getElementById('open-archived-btn')?.addEventListener('click', () => { state.showArchived = true; renderSidebar(); });
+        document.getElementById('back-from-archived')?.addEventListener('click', () => { state.showArchived = false; renderSidebar(); });
+        container.querySelectorAll('.chat-row').forEach(btn => btn.addEventListener('click', () => openChat(btn.dataset.chatId)));
+      }
+
+      function renderUpdatesTab(container) {
+        const myHasStatus = state.myStatuses.length > 0;
+        let html = `
+          <div class="p-4 space-y-5">
+            <section>
+              <h2 class="text-xs font-semibold uppercase tracking-wider mb-3" style="color: var(--text-muted);">Status</h2>
+              <button id="my-status-btn" class="w-full flex items-center gap-3 p-2 -mx-2 rounded-2xl hover:bg-sky-500/10 text-left">
+                <div class="relative">
+                  <div class="w-12 h-12 rounded-full p-[2px] ${myHasStatus ? 'status-ring-unseen' : ''}">
+                    <div class="w-full h-full rounded-full flex items-center justify-center text-white font-bold text-sm" style="background: ${state.profile.avatarBg};">${escapeHtml(state.profile.initials)}</div>
+                  </div>
+                  <span class="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full text-white flex items-center justify-center border-2" style="background: var(--accent); border-color: var(--bg-sidebar);"><i data-lucide="plus" class="w-3 h-3"></i></span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="font-semibold text-sm">My status</div>
+                  <div class="text-xs truncate" style="color: var(--text-secondary);">${myHasStatus ? `${state.myStatuses.length} update(s) · Tap to add another` : 'Tap to add a status update'}</div>
+                </div>
+                ${myHasStatus ? `<span id="view-my-status-chip" class="text-[11px] px-2.5 py-1 rounded-full font-semibold" style="background: var(--accent-soft); color: var(--accent-cyan);">View</span>` : ''}
+              </button>
+            </section>
+
+            <section class="pt-3 border-t" style="border-color: var(--border-subtle);">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Channels</h2>
+                <button id="add-channel-btn" class="text-xs font-semibold flex items-center gap-1" style="color: var(--accent-cyan);">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Create
+                </button>
+              </div>
+              ${state.channels.length === 0 ? `
+                <div class="p-6 rounded-2xl border text-center" style="background: var(--bg-input); border-color: var(--border-subtle);">
+                  <i data-lucide="radio" class="w-6 h-6 mx-auto mb-2" style="color: var(--accent-cyan);"></i>
+                  <p class="text-xs font-medium">No channels yet</p>
+                  <p class="text-[11px] mt-1" style="color: var(--text-muted);">Create your own broadcast channel to share updates.</p>
+                </div>
+              ` : `
+                <div class="space-y-2.5">
+                  ${state.channels.map(ch => `
+                    <div class="p-3 rounded-2xl border flex items-start gap-3" style="background: var(--bg-input); border-color: var(--border-subtle);">
+                      ${avatarHtml(ch.initials, ch.bg, 'w-10 h-10 text-xs')}
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="font-semibold text-sm truncate">${escapeHtml(ch.name)}</span>
+                          <button data-del-channel="${ch.id}" class="del-channel-btn p-1 rounded-lg text-rose-400 hover:bg-rose-500/10" title="Delete channel"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                        <p class="text-xs mt-0.5" style="color: var(--text-secondary);">${escapeHtml(ch.desc || 'Broadcast channel')}</p>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </section>
+          </div>
+        `;
+        container.innerHTML = html;
+
+        document.getElementById('my-status-btn')?.addEventListener('click', (e) => {
+          if (e.target.closest('#view-my-status-chip') && state.myStatuses.length) openMyStatusViewer(0);
+          else openNewStatusModal();
+        });
+        document.getElementById('add-channel-btn')?.addEventListener('click', openNewChannelModal);
+        container.querySelectorAll('.del-channel-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.channels = state.channels.filter(c => c.id !== btn.dataset.delChannel);
+            saveState();
+            renderSidebar();
+            showToast('Channel deleted');
+          });
+        });
+      }
+
+      function renderCommunitiesTab(container) {
+        let html = `
+          <div class="p-4 space-y-4">
+            <button id="create-community-btn" class="w-full p-3.5 rounded-2xl border flex items-center gap-3 hover:bg-sky-500/10" style="background: var(--bg-input); border-color: var(--border-strong);">
+              <span class="w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0" style="background: var(--accent);"><i data-lucide="plus" class="w-5 h-5"></i></span>
+              <div class="text-left">
+                <div class="font-semibold text-sm">New community</div>
+                <div class="text-xs" style="color: var(--text-secondary);">Organize related group chats together</div>
+              </div>
+            </button>
+
+            ${state.communities.length === 0 ? `
+              <div class="px-6 py-12 text-center">
+                <div class="w-14 h-14 rounded-2xl mx-auto mb-3 flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent-cyan);"><i data-lucide="users" class="w-7 h-7"></i></div>
+                <p class="text-sm font-semibold">No communities yet</p>
+                <p class="text-xs mt-1" style="color: var(--text-muted);">Create a community to manage announcements and topic groups.</p>
+              </div>
+            ` : `
+              <div class="space-y-3">
+                ${state.communities.map(com => `
+                  <div class="rounded-2xl border overflow-hidden" style="background: var(--bg-input); border-color: var(--border-subtle);">
+                    <div class="p-3.5 flex items-center gap-3 border-b" style="border-color: var(--border-subtle);">
+                      <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-white text-sm shrink-0" style="background: ${com.bg};">${escapeHtml(com.initials)}</div>
+                      <div class="min-w-0 flex-1">
+                        <div class="font-semibold text-sm truncate">${escapeHtml(com.name)}</div>
+                        <div class="text-xs truncate" style="color: var(--text-muted);">${escapeHtml(com.desc)}</div>
+                      </div>
+                      <button data-del-com="${com.id}" class="del-com-btn p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        `;
+        container.innerHTML = html;
+
+        document.getElementById('create-community-btn')?.addEventListener('click', openNewCommunityModal);
+        container.querySelectorAll('.del-com-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.communities = state.communities.filter(c => c.id !== btn.dataset.delCom);
+            saveState();
+            renderSidebar();
+            showToast('Community removed');
+          });
+        });
+      }
+
+      function renderCallsTab(container) {
+        let html = `
+          <div class="p-4 space-y-4">
+            <button id="create-call-link-btn" class="w-full p-3 rounded-2xl border flex items-center gap-3 hover:bg-sky-500/10 text-left" style="background: var(--bg-input); border-color: var(--border-subtle);">
+              <span class="w-11 h-11 rounded-full flex items-center justify-center text-white shrink-0" style="background: linear-gradient(135deg, #38BDF8, #1D7BFF);"><i data-lucide="link-2" class="w-5 h-5"></i></span>
+              <div>
+                <div class="font-semibold text-sm">Create call link</div>
+                <div class="text-xs" style="color: var(--text-secondary);">Generate an invite link for a call</div>
+              </div>
+            </button>
+
+            ${state.calls.length === 0 ? `
+              <div class="px-6 py-12 text-center">
+                <div class="w-14 h-14 rounded-2xl mx-auto mb-3 flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent-cyan);"><i data-lucide="phone" class="w-7 h-7"></i></div>
+                <p class="text-sm font-semibold">No recent calls</p>
+                <p class="text-xs mt-1" style="color: var(--text-muted);">Start a voice or video call from any chat header.</p>
+              </div>
+            ` : `
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <h2 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Recent</h2>
+                  <button id="clear-calls-btn" class="text-[11px] text-rose-400 hover:underline">Clear</button>
+                </div>
+                <div class="space-y-1">
+                  ${state.calls.map(call => `
+                    <div class="flex items-center gap-3 p-2 -mx-2 rounded-2xl hover:bg-sky-500/10">
+                      ${avatarHtml(call.initials, call.bg, 'w-11 h-11 text-sm')}
+                      <div class="min-w-0 flex-1">
+                        <div class="font-semibold text-sm truncate">${escapeHtml(call.name)}</div>
+                        <div class="text-xs flex items-center gap-1" style="color: var(--text-secondary);">
+                          <i data-lucide="arrow-up-right" class="w-3.5 h-3.5" style="color: var(--accent-cyan);"></i>
+                          <span>${escapeHtml(call.time)}</span>
+                        </div>
+                      </div>
+                      <button data-call-chat="${call.chatId}" data-call-video="${call.type === 'video'}" class="call-again-btn w-9 h-9 rounded-xl flex items-center justify-center hover:bg-sky-500/15" style="color: var(--accent-cyan);" title="Call again">
+                        <i data-lucide="${call.type === 'video' ? 'video' : 'phone'}" class="w-4.5 h-4.5"></i>
+                      </button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+        container.innerHTML = html;
+
+        document.getElementById('create-call-link-btn')?.addEventListener('click', () => {
+          const link = `${location.origin && location.origin !== 'null' ? location.origin : 'https://howzit.app'}/#call=${uid('room')}`;
+          openModal('Call Invite Link', `
+            <div class="space-y-3">
+              <div class="flex items-center gap-2 p-2.5 rounded-xl border" style="background: var(--bg-input); border-color: var(--border-subtle);">
+                <code class="text-xs flex-1 truncate" style="color: var(--accent-cyan);">${escapeHtml(link)}</code>
+                <button id="copy-call-link" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white shrink-0" style="background: var(--accent);">Copy</button>
+              </div>
+              <p class="text-[11px]" style="color: var(--text-muted);">Live voice/video calls between two devices require a WebRTC signaling server (such as Firebase or Supabase Realtime).</p>
+            </div>
+          `);
+          document.getElementById('copy-call-link')?.addEventListener('click', () => copyText(link, 'Call link copied'));
+        });
+        document.getElementById('clear-calls-btn')?.addEventListener('click', () => {
+          state.calls = [];
+          saveState();
+          renderSidebar();
+        });
+        container.querySelectorAll('.call-again-btn').forEach(btn => {
+          btn.addEventListener('click', () => startCall(btn.dataset.callChat, btn.dataset.callVideo === 'true'));
+        });
+      }
+
+      function renderSettingsTab(container) {
+        const s = state.settings;
+        const wps = [
+          { id: 'ocean-dots', label: 'Subtle Dots' },
+          { id: 'aurora', label: 'Soft Glow' },
+          { id: 'grid', label: 'Fine Grid' },
+          { id: 'solid', label: 'Minimal' }
+        ];
+        container.innerHTML = `
+          <div class="p-4 space-y-5">
+            <button id="edit-profile-btn" class="w-full p-3.5 rounded-2xl border flex items-center gap-3.5 hover:bg-sky-500/10 text-left" style="background: var(--bg-input); border-color: var(--border-subtle);">
+              <div class="w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-lg shadow shrink-0" style="background: ${state.profile.avatarBg};">${escapeHtml(state.profile.initials)}</div>
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-base truncate">${escapeHtml(state.profile.name || 'Your Name')}</div>
+                <div class="text-xs truncate" style="color: var(--text-secondary);">${escapeHtml(state.profile.about)}</div>
+                <div class="text-[11px] mt-0.5 truncate" style="color: var(--accent-cyan);">${escapeHtml(state.profile.email || '')}</div>
+              </div>
+              <i data-lucide="pencil" class="w-4 h-4 shrink-0" style="color: var(--text-muted);"></i>
+            </button>
+
+            <div class="p-3.5 rounded-2xl border space-y-2.5" style="background: var(--bg-input); border-color: var(--border-subtle);">
+              <div class="flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0" style="background: var(--accent);"><i data-lucide="shield-check" class="w-4.5 h-4.5"></i></span>
+                  <div class="min-w-0">
+                    <div class="font-semibold text-sm truncate">Firebase Google Auth</div>
+                    <div class="text-[11px] truncate" style="color: var(--text-secondary);">${state.firebaseConfig ? `Connected · ${escapeHtml(state.firebaseConfig.projectId || 'Firebase')}` : 'Not connected yet'}</div>
+                  </div>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${state.firebaseConfig ? '#60A5FA' : 'var(--text-muted)'};"></span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="settings-fb-btn" class="py-2 rounded-xl text-xs font-semibold text-white" style="background: var(--accent);">${state.firebaseConfig ? 'Manage Config' : 'Connect Firebase'}</button>
+                <button id="settings-signout-btn" class="py-2 rounded-xl text-xs font-semibold border hover:bg-rose-500/10 text-rose-400" style="border-color: var(--border-subtle);">Sign Out</button>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl border space-y-2.5" style="background: var(--bg-input); border-color: var(--border-subtle);">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0" style="background: var(--accent);"><i data-lucide="smartphone" class="w-4.5 h-4.5"></i></span>
+                <div>
+                  <div class="font-semibold text-sm">Install Howzit on Android</div>
+                  <div class="text-[11px]" style="color: var(--text-secondary);">Add to home screen as a standalone app</div>
+                </div>
+              </div>
+              <button id="settings-install-btn" class="w-full py-2 rounded-xl text-xs font-semibold border hover:bg-white/5" style="border-color: var(--border-strong); color: var(--accent-cyan);">Install / View Steps</button>
+            </div>
+
+            <div class="space-y-2.5">
+              <h2 class="text-xs font-semibold uppercase tracking-wider px-1" style="color: var(--text-muted);">Appearance</h2>
+              <div class="rounded-2xl border divide-y" style="background: var(--bg-input); border-color: var(--border-subtle);">
+                <div class="px-4 py-3 flex items-center justify-between">
+                  <span class="flex items-center gap-3 text-sm font-medium"><i data-lucide="palette" class="w-4.5 h-4.5 text-sky-400"></i> Theme</span>
+                  <button id="settings-theme-toggle" class="px-3 py-1 rounded-full text-xs font-semibold border" style="background: var(--accent-soft); border-color: var(--border-strong); color: var(--accent-cyan);">${s.theme === 'dark' ? 'Dark Slate' : 'Clean Light'}</button>
+                </div>
+                <div class="px-4 py-3 space-y-2">
+                  <div class="flex items-center gap-3 text-sm font-medium"><i data-lucide="wallpaper" class="w-4.5 h-4.5 text-sky-400"></i> Chat Wallpaper</div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    ${wps.map(w => `<button data-wp="${w.id}" class="wp-select-btn px-3 py-1.5 rounded-xl text-xs font-medium border" style="background: ${s.wallpaper === w.id ? 'var(--accent-soft)' : 'transparent'}; border-color: ${s.wallpaper === w.id ? 'var(--border-strong)' : 'var(--border-subtle)'}; color: ${s.wallpaper === w.id ? 'var(--accent-cyan)' : 'var(--text-secondary)'};">${w.label}</button>`).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <h2 class="text-xs font-semibold uppercase tracking-wider px-1" style="color: var(--text-muted);">Preferences</h2>
+              <div class="rounded-2xl border divide-y" style="background: var(--bg-input); border-color: var(--border-subtle);">
+                ${toggleRow('readReceipts', 'Read receipts', 'Show blue ticks on messages', s.readReceipts)}
+                ${toggleRow('sounds', 'Message sounds', 'Subtle Web Audio tones', s.sounds)}
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <h2 class="text-xs font-semibold uppercase tracking-wider px-1" style="color: var(--text-muted);">Data & Backup</h2>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="export-backup-btn" class="px-3 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 hover:bg-sky-500/10" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--accent-cyan);">
+                  <i data-lucide="download" class="w-4 h-4"></i> Export JSON
+                </button>
+                <button id="import-backup-btn" class="px-3 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 hover:bg-sky-500/10" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--accent-cyan);">
+                  <i data-lucide="upload" class="w-4 h-4"></i> Import JSON
+                </button>
+              </div>
+              <button id="settings-starred-btn" class="w-full px-4 py-3 rounded-2xl border flex items-center justify-between hover:bg-sky-500/10 text-sm font-medium" style="background: var(--bg-input); border-color: var(--border-subtle);">
+                <span class="flex items-center gap-3"><i data-lucide="star" class="w-4.5 h-4.5 text-sky-400"></i> Starred messages</span>
+                <i data-lucide="chevron-right" class="w-4 h-4 opacity-50"></i>
+              </button>
+              <button id="settings-wipe-btn" class="w-full px-4 py-3 rounded-2xl border flex items-center gap-3 text-rose-400 hover:bg-rose-500/10 text-sm font-medium" style="background: var(--bg-input); border-color: var(--border-subtle);">
+                <i data-lucide="trash-2" class="w-4.5 h-4.5"></i> Clear all local data
+              </button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('edit-profile-btn')?.addEventListener('click', openEditProfileModal);
+        document.getElementById('settings-install-btn')?.addEventListener('click', triggerInstallFlow);
+        document.getElementById('settings-fb-btn')?.addEventListener('click', openFirebaseConfigModal);
+        document.getElementById('settings-signout-btn')?.addEventListener('click', handleSignOut);
+        document.getElementById('settings-theme-toggle')?.addEventListener('click', toggleTheme);
+        container.querySelectorAll('.wp-select-btn').forEach(btn => btn.addEventListener('click', () => {
+          state.settings.wallpaper = btn.dataset.wp;
+          saveState();
+          applyWallpaper();
+          renderSidebar();
+        }));
+        container.querySelectorAll('.setting-toggle').forEach(btn => btn.addEventListener('click', () => {
+          const key = btn.dataset.key;
+          state.settings[key] = !state.settings[key];
+          saveState();
+          renderSidebar();
+          if (state.activeChatId) renderMessages();
+        }));
+        document.getElementById('export-backup-btn')?.addEventListener('click', exportBackup);
+        document.getElementById('import-backup-btn')?.addEventListener('click', () => document.getElementById('import-json-input').click());
+        document.getElementById('settings-starred-btn')?.addEventListener('click', openStarredModal);
+        document.getElementById('settings-wipe-btn')?.addEventListener('click', () => {
+          openModal('Clear All Data?', `
+            <p class="text-sm" style="color: var(--text-secondary);">This permanently deletes all chats, messages, statuses, channels, and your profile from this browser.</p>
+            <div class="flex justify-end gap-2 pt-2">
+              <button id="cancel-wipe-btn" class="px-4 py-2 rounded-xl text-xs font-semibold border" style="border-color: var(--border-subtle);">Cancel</button>
+              <button id="confirm-wipe-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-rose-500 hover:bg-rose-600">Clear everything</button>
+            </div>
+          `);
+          document.getElementById('cancel-wipe-btn')?.addEventListener('click', closeModal);
+          document.getElementById('confirm-wipe-btn')?.addEventListener('click', () => {
+            state = defaultState();
+            saveState();
+            closeModal();
+            applyTheme();
+            renderSidebar();
+            document.getElementById('chat-room').classList.add('hidden');
+            document.getElementById('welcome-screen').classList.remove('hidden');
+            document.getElementById('app-shell').classList.remove('mobile-chat-open');
+            showOnboarding();
+          });
+        });
+      }
+
+      function toggleRow(key, title, desc, checked) {
+        return `
+          <div class="px-4 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-sm font-medium">${title}</div>
+              <div class="text-[11px]" style="color: var(--text-muted);">${desc}</div>
+            </div>
+            <button data-key="${key}" class="setting-toggle w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 flex items-center ${checked ? 'justify-end' : 'justify-start'}" style="background: ${checked ? 'var(--accent)' : 'rgba(125,155,195,0.3)'};" aria-label="${title}">
+              <span class="w-5 h-5 rounded-full bg-white shadow"></span>
+            </button>
+          </div>
+        `;
+      }
+
+      function exportBackup() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `howzit-backup-${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Backup exported');
+      }
+
+      document.getElementById('import-json-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || !Array.isArray(parsed.chats)) throw new Error('Invalid');
+            state = { ...defaultState(), ...parsed };
+            saveState();
+            applyTheme();
+            renderSidebar();
+            showToast('Backup restored');
+          } catch (err) {
+            showToast('Invalid backup file');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Open Chat
+      function openChat(chatId) {
+        const chat = state.chats.find(c => c.id === chatId);
+        if (!chat) return;
+        state.activeChatId = chatId;
+        chat.unread = 0;
+        replyDraft = null;
+        activeChatSearch = '';
+        updateReplyBar();
+        document.getElementById('in-chat-search-bar').classList.add('hidden');
+        document.getElementById('in-chat-search-bar').classList.remove('flex');
+        document.getElementById('in-chat-search-input').value = '';
+        saveState();
+
+        document.getElementById('welcome-screen').classList.add('hidden');
+        const room = document.getElementById('chat-room');
+        room.classList.remove('hidden');
+        room.classList.add('flex');
+        document.getElementById('app-shell').classList.add('mobile-chat-open');
+
+        renderChatHeader(chat);
+        renderMessages(true);
+        renderSidebar();
+      }
+
+      function renderChatHeader(chat) {
+        document.getElementById('chat-header-avatar').innerHTML = avatarHtml(chat.initials, chat.avatarBg, 'w-10 h-10 text-xs', false);
+        document.getElementById('chat-header-name').textContent = chat.name;
+        const badges = [];
+        if (chat.pinned) badges.push(`<i data-lucide="pin" class="w-3.5 h-3.5 text-sky-400"></i>`);
+        if (chat.muted) badges.push(`<i data-lucide="bell-off" class="w-3.5 h-3.5 opacity-60"></i>`);
+        if (chat.disappearing) badges.push(`<i data-lucide="timer" class="w-3.5 h-3.5 text-sky-400"></i>`);
+        document.getElementById('chat-header-badges').innerHTML = badges.join('');
+
+        document.getElementById('chat-header-subtitle').textContent = chat.isGroup
+          ? (chat.members || 'Group chat')
+          : (chat.email || 'Howzit contact');
+
+        document.getElementById('cmenu-pin-label').textContent = chat.pinned ? 'Unpin chat' : 'Pin chat';
+        document.getElementById('cmenu-mute-label').textContent = chat.muted ? 'Unmute notifications' : 'Mute notifications';
+        document.getElementById('cmenu-disappear-label').textContent = chat.disappearing ? 'Turn off disappearing' : 'Disappearing msgs';
+        document.getElementById('cmenu-archive-label').textContent = chat.archived ? 'Unarchive chat' : 'Archive chat';
+        lucide.createIcons();
+      }
+
+      function highlightSearch(text, query) {
+        const safe = escapeHtml(text);
+        if (!query) return safe;
+        const eq = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return safe.replace(new RegExp(`(${eq})`, 'gi'), '<mark class="search-hit">$1</mark>');
+      }
+
+      function renderMessages(scrollBottom = false) {
+        const chat = state.chats.find(c => c.id === state.activeChatId);
+        if (!chat) return;
+        const area = document.getElementById('messages-area');
+        applyWallpaper();
+
+        if (chat.messages.length === 0) {
+          area.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-center px-6 py-12">
+              <div class="w-12 h-12 rounded-2xl mb-3 flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent-cyan);">
+                <i data-lucide="send" class="w-5 h-5"></i>
+              </div>
+              <p class="text-sm font-semibold">No messages in ${escapeHtml(chat.name)}</p>
+              <p class="text-xs mt-1 max-w-xs" style="color: var(--text-muted);">Send a message, voice note, photo, file, or poll below.</p>
+            </div>
+          `;
+          lucide.createIcons();
+          return;
+        }
+
+        let lastDate = '';
+        let matchCount = 0;
+        const q = activeChatSearch.trim().toLowerCase();
+
+        let html = '';
+        if (chat.disappearing) {
+          html += `<div class="flex justify-center mb-2"><span class="px-3 py-1 rounded-full text-[11px] flex items-center gap-1.5" style="background: var(--accent-soft); color: var(--accent-cyan);"><i data-lucide="timer" class="w-3 h-3"></i> Disappearing messages enabled (24h)</span></div>`;
+        }
+
+        html += chat.messages.map(m => {
+          let dateDivider = '';
+          if (m.date && m.date !== lastDate) {
+            lastDate = m.date;
+            dateDivider = `<div class="flex justify-center my-3"><span class="px-3 py-1 rounded-full text-[11px] font-medium border" style="background: var(--bg-sidebar); border-color: var(--border-subtle); color: var(--text-muted);">${escapeHtml(m.date)}</span></div>`;
+          }
+
+          const isMe = m.sender === 'me';
+          if (q && (m.text || m.question || m.fileName || '').toLowerCase().includes(q)) matchCount++;
+
+          const replyHtml = m.replyTo ? `
+            <div class="mb-1.5 px-2.5 py-1.5 rounded-xl border-l-2 text-xs" style="background: ${isMe ? 'rgba(255,255,255,0.14)' : 'var(--bg-hover)'}; border-color: ${isMe ? '#BAE6FD' : 'var(--accent-cyan)'};">
+              <div class="font-semibold text-[11px]">${escapeHtml(m.replyTo.senderLabel)}</div>
+              <div class="truncate opacity-85">${escapeHtml(m.replyTo.preview)}</div>
+            </div>
+          ` : '';
+
+          let bodyHtml = '';
+          if (m.type === 'text') {
+            bodyHtml = `<p class="text-[14.2px] leading-relaxed whitespace-pre-wrap break-words">${highlightSearch(m.text, q)}</p>`;
+          } else if (m.type === 'voice') {
+            const playing = playingVoiceId === m.id;
+            const bars = [35, 65, 95, 50, 80, 100, 60, 40, 85, 70, 45, 90, 60, 35, 75, 55, 85, 45];
+            bodyHtml = `
+              <div class="flex items-center gap-2.5 min-w-[210px] sm:min-w-[240px] py-0.5">
+                <button data-voice-play="${m.id}" class="voice-play-btn w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background: ${isMe ? 'rgba(255,255,255,0.22)' : 'var(--accent)'}; color: #fff;">
+                  <i data-lucide="${playing ? 'pause' : 'play'}" class="w-4 h-4"></i>
+                </button>
+                <div class="flex-1 flex items-center gap-[3px] h-7">
+                  ${bars.map((h, i) => `<span class="wave-bar flex-1 rounded-full ${playing ? 'playing' : ''}" style="height: ${h}%; animation-delay: ${i * 0.05}s; background: ${isMe ? 'rgba(255,255,255,0.85)' : 'var(--accent-cyan)'}; opacity: ${playing ? '1' : '0.68'};"></span>`).join('')}
+                </div>
+                <button data-voice-speed="${m.id}" class="voice-speed-btn text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0" style="background: ${isMe ? 'rgba(255,255,255,0.18)' : 'var(--accent-soft)'}; color: ${isMe ? '#fff' : 'var(--accent-cyan)'};">${voiceSpeed}x</button>
+              </div>
+              <div class="text-[11px] opacity-80 mt-0.5 ml-11">${escapeHtml(m.duration || '0:01')}</div>
+            `;
+          } else if (m.type === 'image') {
+            bodyHtml = `<div class="rounded-xl overflow-hidden mb-1"><img src="${m.src}" alt="Photo" class="max-w-[260px] w-full max-h-64 object-cover block" /></div>${m.caption ? `<p class="text-[13px] mt-1">${highlightSearch(m.caption, q)}</p>` : ''}`;
+          } else if (m.type === 'doc') {
+            bodyHtml = `
+              <div class="flex items-center gap-3 p-2.5 rounded-xl min-w-[210px]" style="background: rgba(255,255,255,0.14);">
+                <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-white/20"><i data-lucide="file-text" class="w-5 h-5"></i></span>
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold truncate">${highlightSearch(m.fileName, q)}</div>
+                  <div class="text-[11px] opacity-75">${escapeHtml(m.fileSize || '')}</div>
+                </div>
+              </div>
+            `;
+          } else if (m.type === 'poll') {
+            const totalVotes = m.options.reduce((s, o) => s + o.votes.length, 0);
+            bodyHtml = `
+              <div class="min-w-[230px] sm:min-w-[270px] space-y-2">
+                <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide opacity-80"><i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Poll</div>
+                <p class="font-semibold text-sm leading-snug">${highlightSearch(m.question, q)}</p>
+                <div class="space-y-1.5 pt-1">
+                  ${m.options.map(opt => {
+                    const voted = opt.votes.includes('You');
+                    const pct = totalVotes > 0 ? Math.round((opt.votes.length / totalVotes) * 100) : 0;
+                    return `
+                      <button data-poll-msg="${m.id}" data-poll-opt="${opt.id}" class="poll-opt-btn w-full text-left p-2 rounded-xl border" style="border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.08);">
+                        <div class="flex items-center justify-between text-xs gap-2 mb-1">
+                          <span class="flex items-center gap-1.5 font-medium">
+                            <span class="w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0" style="border-color: #fff; background: ${voted ? '#fff' : 'transparent'};">${voted ? `<span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>` : ''}</span>
+                            ${escapeHtml(opt.text)}
+                          </span>
+                          <span class="font-semibold">${opt.votes.length}</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full overflow-hidden bg-white/20"><div class="h-full rounded-full bg-sky-200 transition-all" style="width: ${pct}%;"></div></div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+                <div class="text-[11px] opacity-75">${totalVotes} vote${totalVotes === 1 ? '' : 's'}</div>
+              </div>
+            `;
+          } else if (m.type === 'location') {
+            bodyHtml = `
+              <div class="rounded-xl overflow-hidden min-w-[210px] border border-white/20">
+                <div class="h-20 flex items-center justify-center" style="background: radial-gradient(circle at 50% 45%, #0284C7, #0F294E);">
+                  <i data-lucide="map-pin" class="w-6 h-6 text-white"></i>
+                </div>
+                <div class="p-2 text-xs">
+                  <div class="font-semibold">${escapeHtml(m.place || 'Shared location')}</div>
+                  ${m.coords ? `<div class="opacity-75 text-[11px]">${escapeHtml(m.coords)}</div>` : ''}
+                </div>
+              </div>
+            `;
+          } else if (m.type === 'contact') {
+            bodyHtml = `
+              <div class="flex items-center gap-3 p-2.5 rounded-xl min-w-[200px]" style="background: rgba(255,255,255,0.14);">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-xs shrink-0" style="background: ${AVATAR_GRADIENTS[2]};">${escapeHtml((m.contactName || 'C').slice(0,2).toUpperCase())}</div>
+                <div>
+                  <div class="text-xs font-semibold">${escapeHtml(m.contactName)}</div>
+                  <div class="text-[11px] opacity-80">${escapeHtml(m.contactEmail || m.contactPhone || "")}</div>
+                </div>
+              </div>
+            `;
+          }
+
+          const reactionsHtml = (m.reactions && m.reactions.length) ? `
+            <div class="flex flex-wrap gap-1 mt-1 ${isMe ? 'justify-end' : 'justify-start'}">
+              ${m.reactions.map(em => `<button data-react-msg="${m.id}" data-react-emoji="${em}" class="react-chip px-1.5 py-0.5 rounded-full text-xs border shadow-sm" style="background: var(--bg-sidebar); border-color: var(--border-strong);">${em}</button>`).join('')}
+            </div>
+          ` : '';
+
+          const actionBtns = `
+            <div class="msg-actions flex items-center gap-0.5 self-center px-1 py-0.5 rounded-full border shrink-0" style="background: var(--bg-sidebar); border-color: var(--border-subtle);">
+              <button data-act="react" data-msg="${m.id}" class="p-1 rounded-full hover:bg-sky-500/15" title="React">😊</button>
+              <button data-act="reply" data-msg="${m.id}" class="p-1 rounded-full hover:bg-sky-500/15" style="color: var(--text-secondary);" title="Reply"><i data-lucide="reply" class="w-3.5 h-3.5"></i></button>
+              <button data-act="star" data-msg="${m.id}" class="p-1 rounded-full hover:bg-sky-500/15" style="color: ${m.starred ? '#FBBF24' : 'var(--text-secondary)'};" title="Star"><i data-lucide="star" class="w-3.5 h-3.5"></i></button>
+              <button data-act="delete" data-msg="${m.id}" class="p-1 rounded-full hover:bg-rose-500/15 text-rose-400" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          `;
+
+          return `
+            ${dateDivider}
+            <div id="msg-${m.id}" class="msg-row flex items-end gap-1.5 ${isMe ? 'justify-end' : 'justify-start'}">
+              ${isMe ? actionBtns : ''}
+              <div class="max-w-[82%] sm:max-w-[70%] md:max-w-[65%]">
+                <div class="${isMe ? 'bubble-out' : 'bubble-in'} px-3.5 py-2 relative">
+                  ${replyHtml}
+                  ${bodyHtml}
+                  <div class="flex items-center justify-end gap-1 mt-1 text-[10.5px] ${isMe ? 'text-sky-100/85' : ''}" style="${isMe ? '' : 'color: var(--text-muted);'}">
+                    ${m.starred ? `<i data-lucide="star" class="w-3 h-3 text-amber-300 fill-amber-300"></i>` : ''}
+                    <span>${escapeHtml(m.time)}</span>
+                    ${isMe ? tickIcon(m.status) : ''}
+                  </div>
+                </div>
+                ${reactionsHtml}
+              </div>
+              ${!isMe ? actionBtns : ''}
+            </div>
+          `;
+        }).join('');
+
+        area.innerHTML = html;
+        document.getElementById('in-chat-search-count').textContent = q ? `${matchCount} match${matchCount === 1 ? '' : 'es'}` : '';
+        lucide.createIcons();
+        bindMessageActions();
+        if (scrollBottom) area.scrollTop = area.scrollHeight;
+      }
+
+      function bindMessageActions() {
+        const area = document.getElementById('messages-area');
+        area.querySelectorAll('[data-act]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const chat = state.chats.find(c => c.id === state.activeChatId);
+            const msg = chat?.messages.find(x => x.id === btn.dataset.msg);
+            if (!msg) return;
+            const act = btn.dataset.act;
+            if (act === 'reply') {
+              replyDraft = { senderLabel: msg.sender === 'me' ? 'You' : chat.name, preview: msg.text || msg.question || msg.fileName || 'Attachment' };
+              updateReplyBar();
+              document.getElementById('composer-input').focus();
+            } else if (act === 'star') {
+              msg.starred = !msg.starred;
+              saveState();
+              renderMessages();
+              showToast(msg.starred ? 'Message starred' : 'Star removed');
+            } else if (act === 'delete') {
+              chat.messages = chat.messages.filter(x => x.id !== msg.id);
+              saveState();
+              renderMessages();
+              renderSidebar();
+              showToast('Message deleted');
+            } else if (act === 'react') {
+              openModal('Add Reaction', `<div class="flex items-center justify-around py-2 text-3xl">${REACTION_EMOJIS.map(em => `<button data-pick-react="${em}" class="pick-react-btn w-12 h-12 rounded-2xl hover:bg-sky-500/15">${em}</button>`).join('')}</div>`);
+              document.querySelectorAll('.pick-react-btn').forEach(b => b.addEventListener('click', () => { toggleReaction(msg, b.dataset.pickReact); closeModal(); }));
+            }
+          });
+        });
+
+        area.querySelectorAll('.react-chip').forEach(btn => btn.addEventListener('click', () => {
+          const chat = state.chats.find(c => c.id === state.activeChatId);
+          const msg = chat?.messages.find(x => x.id === btn.dataset.reactMsg);
+          if (msg) toggleReaction(msg, btn.dataset.reactEmoji);
+        }));
+
+        area.querySelectorAll('.poll-opt-btn').forEach(btn => btn.addEventListener('click', () => {
+          const chat = state.chats.find(c => c.id === state.activeChatId);
+          const msg = chat?.messages.find(x => x.id === btn.dataset.pollMsg);
+          const opt = msg?.options.find(o => o.id === btn.dataset.pollOpt);
+          if (!opt) return;
+          if (opt.votes.includes('You')) opt.votes = opt.votes.filter(v => v !== 'You');
+          else opt.votes.push('You');
+          saveState();
+          renderMessages();
+        }));
+
+        area.querySelectorAll('.voice-play-btn').forEach(btn => btn.addEventListener('click', () => {
+          const id = btn.dataset.voicePlay;
+          const chat = state.chats.find(c => c.id === state.activeChatId);
+          const msg = chat?.messages.find(x => x.id === id);
+          if (playingVoiceId === id) {
+            if (activeAudio) { activeAudio.pause(); activeAudio = null; }
+            playingVoiceId = null;
+            renderMessages();
+            return;
+          }
+          if (activeAudio) { activeAudio.pause(); activeAudio = null; }
+          if (msg?.audioSrc) {
+            activeAudio = new Audio(msg.audioSrc);
+            activeAudio.playbackRate = voiceSpeed;
+            activeAudio.onended = () => { playingVoiceId = null; activeAudio = null; renderMessages(); };
+            activeAudio.play().catch(() => { playingVoiceId = null; renderMessages(); });
+            playingVoiceId = id;
+          } else {
+            showToast('No audio data in this note');
+          }
+          renderMessages();
+        }));
+
+        area.querySelectorAll('.voice-speed-btn').forEach(btn => btn.addEventListener('click', () => {
+          voiceSpeed = voiceSpeed === 1 ? 1.5 : (voiceSpeed === 1.5 ? 2 : 1);
+          if (activeAudio) activeAudio.playbackRate = voiceSpeed;
+          renderMessages();
+        }));
+      }
+
+      function toggleReaction(msg, emoji) {
+        msg.reactions = msg.reactions || [];
+        if (msg.reactions.includes(emoji)) msg.reactions = msg.reactions.filter(e => e !== emoji);
+        else msg.reactions.push(emoji);
+        saveState();
+        renderMessages();
+      }
+
+      function updateReplyBar() {
+        const bar = document.getElementById('reply-bar');
+        if (!replyDraft) { bar.classList.add('hidden'); bar.classList.remove('flex'); return; }
+        document.getElementById('reply-bar-sender').textContent = replyDraft.senderLabel;
+        document.getElementById('reply-bar-text').textContent = replyDraft.preview;
+        bar.classList.remove('hidden');
+        bar.classList.add('flex');
+      }
+
+      function sendMessagePayload(payload) {
+        const chat = state.chats.find(c => c.id === state.activeChatId);
+        if (!chat) return;
+        chat.messages.push({
+          id: uid('m'),
+          sender: 'me',
+          time: nowTime(),
+          date: todayLabel(),
+          status: 'sent',
+          starred: false,
+          reactions: [],
+          ...(replyDraft ? { replyTo: replyDraft } : {}),
+          ...payload
+        });
+        replyDraft = null;
+        updateReplyBar();
+        saveState();
+        playChime('send');
+        renderMessages(true);
+        renderSidebar();
+      }
+
+      // Composer
+      const composerInput = document.getElementById('composer-input');
+      const actionBtn = document.getElementById('composer-action-btn');
+
+      function syncComposerButton() {
+        const hasText = composerInput.value.trim().length > 0;
+        actionBtn.title = hasText ? 'Send message' : 'Record voice note';
+        actionBtn.innerHTML = `<i data-lucide="${hasText ? 'send' : 'mic'}" class="w-5 h-5"></i>`;
+        lucide.createIcons();
+      }
+
+      composerInput.addEventListener('input', () => {
+        composerInput.style.height = 'auto';
+        composerInput.style.height = Math.min(composerInput.scrollHeight, 112) + 'px';
+        syncComposerButton();
+      });
+
+      composerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          handleComposerSend();
+        }
+      });
+
+      function handleComposerSend() {
+        const text = composerInput.value.trim();
+        if (!text) return;
+        composerInput.value = '';
+        composerInput.style.height = 'auto';
+        syncComposerButton();
+        sendMessagePayload({ type: 'text', text });
+      }
+
+      actionBtn.addEventListener('click', () => {
+        if (composerInput.value.trim().length > 0) handleComposerSend();
+        else startVoiceRecording();
+      });
+
+      async function startVoiceRecording() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Microphone access unavailable in this browser');
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+          mediaRecorder.start();
+
+          recSeconds = 0;
+          document.getElementById('rec-timer').textContent = '0:00';
+          document.getElementById('composer-normal').classList.add('hidden');
+          document.getElementById('composer-recording').classList.remove('hidden');
+          document.getElementById('composer-recording').classList.add('flex');
+          clearInterval(recInterval);
+          recInterval = setInterval(() => {
+            recSeconds++;
+            document.getElementById('rec-timer').textContent = `${Math.floor(recSeconds / 60)}:${String(recSeconds % 60).padStart(2, '0')}`;
+          }, 1000);
+        } catch (err) {
+          showToast('Allow microphone permission to record voice notes');
+        }
+      }
+
+      function stopVoiceRecording(send) {
+        clearInterval(recInterval);
+        document.getElementById('composer-recording').classList.add('hidden');
+        document.getElementById('composer-recording').classList.remove('flex');
+        document.getElementById('composer-normal').classList.remove('hidden');
+        if (!mediaRecorder) return;
+        const recorder = mediaRecorder;
+        const dur = `${Math.floor(Math.max(1, recSeconds) / 60)}:${String(Math.max(1, recSeconds) % 60).padStart(2, '0')}`;
+        recorder.onstop = () => {
+          recorder.stream.getTracks().forEach(t => t.stop());
+          if (send && audioChunks.length > 0) {
+            const blob = new Blob(audioChunks, { type: 'audio/webm' });
+            const reader = new FileReader();
+            reader.onload = () => sendMessagePayload({ type: 'voice', duration: dur, audioSrc: reader.result });
+            reader.readAsDataURL(blob);
+          }
+          audioChunks = [];
+          mediaRecorder = null;
+        };
+        recorder.stop();
+      }
+
+      document.getElementById('rec-cancel-btn').addEventListener('click', () => stopVoiceRecording(false));
+      document.getElementById('rec-send-btn').addEventListener('click', () => stopVoiceRecording(true));
+
+      // Popovers
+      const emojiPop = document.getElementById('emoji-popover');
+      const attachPop = document.getElementById('attach-popover');
+
+      document.getElementById('emoji-grid').innerHTML = QUICK_EMOJIS.map(em => `<button data-em="${em}" class="emoji-pick w-9 h-9 rounded-xl hover:bg-sky-500/15 flex items-center justify-center">${em}</button>`).join('');
+      document.querySelectorAll('.emoji-pick').forEach(btn => btn.addEventListener('click', () => {
+        composerInput.value += btn.dataset.em;
+        syncComposerButton();
+        composerInput.focus();
+      }));
+
+      document.getElementById('composer-emoji-btn').addEventListener('click', (e) => { e.stopPropagation(); attachPop.classList.add('hidden'); emojiPop.classList.toggle('hidden'); });
+      document.getElementById('composer-attach-btn').addEventListener('click', (e) => { e.stopPropagation(); emojiPop.classList.add('hidden'); attachPop.classList.toggle('hidden'); });
+      document.getElementById('composer-cam-btn').addEventListener('click', () => document.getElementById('photo-file-input').click());
+
+      document.getElementById('photo-file-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => sendMessagePayload({ type: 'image', src: reader.result, caption: file.name });
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('doc-file-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const kb = Math.max(1, Math.round(file.size / 1024));
+        sendMessagePayload({ type: 'doc', fileName: file.name, fileSize: kb > 1024 ? `${(kb/1024).toFixed(1)} MB` : `${kb} KB` });
+        e.target.value = '';
+      });
+
+      document.querySelectorAll('[data-attach]').forEach(btn => btn.addEventListener('click', () => {
+        const kind = btn.dataset.attach;
+        attachPop.classList.add('hidden');
+        if (kind === 'photo') document.getElementById('photo-file-input').click();
+        else if (kind === 'document') document.getElementById('doc-file-input').click();
+        else if (kind === 'poll') openPollModal();
+        else if (kind === 'location') {
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+              (pos) => sendMessagePayload({ type: 'location', place: 'Current Location', coords: `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}` }),
+              () => showToast('Location permission denied')
+            );
+          } else showToast('Geolocation unavailable');
+        } else if (kind === 'contact') openShareContactModal();
+      }));
+
+      function openShareContactModal() {
+        openModal('Share Contact', `
+          <div class="space-y-3">
+            <input id="sc-name" type="text" placeholder="Contact name" class="w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none focus:border-sky-400" style="background: var(--bg-input); border-color: var(--border-subtle);" />
+            <input id="sc-phone" type="text" placeholder="email@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none focus:border-sky-400" style="background: var(--bg-input); border-color: var(--border-subtle);" />
+            <button id="sc-send-btn" class="w-full py-2.5 rounded-xl text-sm font-semibold text-white" style="background: var(--accent);">Share Contact</button>
+          </div>
+        `);
+        document.getElementById('sc-send-btn')?.addEventListener('click', () => {
+          const n = document.getElementById('sc-name').value.trim();
+          const p = document.getElementById('sc-phone').value.trim();
+          if (!n || !p) return showToast('Enter both name and email');
+          sendMessagePayload({ type: 'contact', contactName: n, contactEmail: p });
+          closeModal();
+        });
+      }
+
+      function openPollModal() {
+        openModal('Create Poll', `
+          <div class="space-y-3">
+            <input id="poll-q-input" type="text" placeholder="Ask a question..." class="w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none focus:border-sky-400" style="background: var(--bg-input); border-color: var(--border-subtle);" />
+            <input id="poll-o1" type="text" placeholder="Option 1" class="w-full px-3.5 py-2 rounded-xl border text-sm outline-none focus:border-sky-400" style="background: var(--bg-input); border-color: var(--border-subtle);" />
+            <input id="poll-o2" type="text" placeholder="Option 2" class="w-full px-3.5 py-2 rounded-xl border text-sm outline-none focus:border-sky-400" style="background: var(--bg-input); border-color: var(--border-subtle);" />
+            <input id="poll-o3" type="text" placeholder="Option 3 (optional)" class="w-full px-3.5 py-2 rounded-xl border text-sm outline-none focus:border-sky-400" style="background: var(--bg-input); border-color: var(--border-subtle);" />
+            <button id="poll-send-btn" class="w-full py-2.5 rounded-xl text-sm font-semibold text-white" style="background: var(--accent);">Send Poll</button>
+          </div>
+        `);
+        document.getElementById('poll-send-btn')?.addEventListener('click', () => {
+          const q = document.getElementById('poll-q-input').value.trim();
+          const opts = [document.getElementById('poll-o1').value.trim(), document.getElementById('poll-o2').value.trim(), document.getElementById('poll-o3').value.trim()].filter(Boolean);
+          if (!q || opts.length < 2) return showToast('Enter a question and at least 2 options');
+          sendMessagePayload({ type: 'poll', question: q, options: opts.map((t, i) => ({ id: 'op_' + i + '_' + uid(), text: t, votes: [] })) });
+          closeModal();
+        });
+      }
+
+      // Calls
+      function startCall(chatId, isVideo) {
+        const chat = state.chats.find(c => c.id === chatId);
+        if (!chat) return;
+        activeCallChatId = chatId;
+        activeCallVideo = isVideo;
+        callMuted = false;
+        callSpeaker = true;
+        callSeconds = 0;
+
+        document.getElementById('call-type-label').textContent = isVideo ? 'Howzit Video Call' : 'Howzit Voice Call';
+        document.getElementById('call-name').textContent = chat.name;
+        document.getElementById('call-status').textContent = '00:00 · Local call screen';
+        const av = document.getElementById('call-avatar');
+        av.style.background = chat.avatarBg;
+        av.textContent = chat.initials;
+        document.getElementById('call-video-badge').classList.toggle('hidden', !isVideo);
+        document.getElementById('call-overlay').classList.remove('hidden');
+
+        playChime('call');
+        clearInterval(callTimer);
+        callTimer = setInterval(() => {
+          callSeconds++;
+          document.getElementById('call-status').textContent = `${String(Math.floor(callSeconds / 60)).padStart(2,'0')}:${String(callSeconds % 60).padStart(2,'0')}`;
+        }, 1000);
+
+        state.calls.unshift({ id: uid('call'), chatId: chat.id, name: chat.name, initials: chat.initials, bg: chat.avatarBg, type: isVideo ? 'video' : 'voice', direction: 'outgoing', missed: false, time: `Today, ${nowTime()}` });
+        saveState();
+        updateBadges();
+        lucide.createIcons();
+      }
+
+      document.getElementById('call-end-btn').addEventListener('click', () => {
+        clearInterval(callTimer);
+        activeCallChatId = null;
+        document.getElementById('call-overlay').classList.add('hidden');
+        if (state.activeTab === 'calls') renderSidebar();
+      });
+      document.getElementById('call-mute-btn').addEventListener('click', (e) => {
+        callMuted = !callMuted;
+        e.currentTarget.style.background = callMuted ? '#EF4444' : 'rgba(255,255,255,0.15)';
+        e.currentTarget.innerHTML = `<i data-lucide="${callMuted ? 'mic-off' : 'mic'}" class="w-5 h-5"></i>`;
+        lucide.createIcons();
+      });
+      document.getElementById('call-cam-toggle-btn').addEventListener('click', () => {
+        activeCallVideo = !activeCallVideo;
+        document.getElementById('call-type-label').textContent = activeCallVideo ? 'Howzit Video Call' : 'Howzit Voice Call';
+        document.getElementById('call-video-badge').classList.toggle('hidden', !activeCallVideo);
+      });
+      document.getElementById('call-speaker-btn').addEventListener('click', (e) => {
+        callSpeaker = !callSpeaker;
+        e.currentTarget.style.opacity = callSpeaker ? '1' : '0.5';
+      });
+
+      // Status viewer (My Status)
+      function openMyStatusViewer(idx) {
+        svItemIdx = idx;
+        const item = state.myStatuses[svItemIdx];
+        if (!item) return;
+        document.getElementById('status-viewer').classList.remove('hidden');
+        document.getElementById('sv-delete-btn').classList.remove('hidden');
+        const av = document.getElementById('sv-avatar');
+        av.style.background = state.profile.avatarBg;
+        av.textContent = state.profile.initials;
+        document.getElementById('sv-name').textContent = 'My status';
+        document.getElementById('sv-time').textContent = item.time;
+        document.getElementById('sv-card').style.background = item.bg;
+        const img = document.getElementById('sv-img');
+        if (item.img) { img.src = item.img; img.classList.remove('hidden'); } else img.classList.add('hidden');
+        document.getElementById('sv-text').textContent = item.text || '';
+        document.getElementById('sv-caption').textContent = item.caption || '';
+        document.getElementById('status-progress-bars').innerHTML = state.myStatuses.map((_, i) => `<div class="h-1 flex-1 rounded-full bg-white/25 overflow-hidden"><div class="h-full bg-sky-300" style="width:${i <= svItemIdx ? '100%' : '0%'};"></div></div>`).join('');
+        lucide.createIcons();
+      }
+
+      document.getElementById('sv-close-btn').addEventListener('click', () => document.getElementById('status-viewer').classList.add('hidden'));
+      document.getElementById('sv-next-zone').addEventListener('click', () => {
+        if (svItemIdx < state.myStatuses.length - 1) openMyStatusViewer(svItemIdx + 1);
+        else document.getElementById('status-viewer').classList.add('hidden');
+      });
+      document.getElementById('sv-prev-zone').addEventListener('click', () => {
+        if (svItemIdx > 0) openMyStatusViewer(svItemIdx - 1);
+      });
+      document.getElementById('sv-delete-btn').addEventListener('click', () => {
+        state.myStatuses.splice(svItemIdx, 1);
+        saveState();
+        document.getElementById('status-viewer').classList.add('hidden');
+        renderSidebar();
+        showToast('Status deleted');
+      });
+
+      function openNewStatusModal() {
+        openModal('Post a Status Update', `
+          <div class="space-y-3">
+            <textarea id="new-st-text" rows="3" placeholder="Share an update..." class="w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none focus:border-sky-400 resize-none" style="background: var(--bg-input); border-color: var(--border-subtle);"></textarea>
+            <input id="new-st-caption" type="text" placeholder="Optional caption..." class="w-full px-3.5 py-2 rounded-xl border text-sm outline-none focus:border-sky-400" style="background: var(--bg-input); border-color: var(--border-subtle);" />
+            <div class="flex items-center gap-2">
+              <span class="text-xs" style="color: var(--text-muted);">Color:</span>
+              <button data-sbg="linear-gradient(135deg,#0284C7,#1D4ED8)" class="st-bg-pick w-7 h-7 rounded-full ring-2 ring-sky-300" style="background: linear-gradient(135deg,#0284C7,#1D4ED8);"></button>
+              <button data-sbg="linear-gradient(135deg,#0EA5E9,#1E3A8A)" class="st-bg-pick w-7 h-7 rounded-full" style="background: linear-gradient(135deg,#0EA5E9,#1E3A8A);"></button>
+              <button data-sbg="linear-gradient(135deg,#1E3A8A,#312E81)" class="st-bg-pick w-7 h-7 rounded-full" style="background: linear-gradient(135deg,#1E3A8A,#312E81);"></button>
+            </div>
+            <button id="post-st-btn" class="w-full py-2.5 rounded-xl text-sm font-semibold text-white" style="background: var(--accent);">Post Status</button>
+          </div>
+        `);
+        let chosenBg = 'linear-gradient(135deg,#0284C7,#1D4ED8)';
+        document.querySelectorAll('.st-bg-pick').forEach(btn => btn.addEventListener('click', () => {
+          chosenBg = btn.dataset.sbg;
+          document.querySelectorAll('.st-bg-pick').forEach(b => b.classList.remove('ring-2', 'ring-sky-300'));
+          btn.classList.add('ring-2', 'ring-sky-300');
+        }));
+        document.getElementById('post-st-btn')?.addEventListener('click', () => {
+          const text = document.getElementById('new-st-text').value.trim();
+          if (!text) return showToast('Write something first');
+          state.myStatuses.push({ id: uid('ms'), text, caption: document.getElementById('new-st-caption').value.trim(), bg: chosenBg, time: nowTime() });
+          saveState();
+          closeModal();
+          state.activeTab = 'updates';
+          renderSidebar();
+          showToast('Status posted');
+        });
+      }
+
+      // Modals
+      function openModal(title, bodyHtml) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        document.getElementById('modal-backdrop').classList.remove('hidden');
+        lucide.createIcons();
+      }
+      function closeModal() { document.getElementById('modal-backdrop').classList.add('hidden'); }
+      document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+      document.getElementById('modal-backdrop').addEventListener('click', (e) => { if (e.target.id === 'modal-backdrop') closeModal(); });
+
+      function openNewChatModal(defaultGroup = false) {
+        openModal(defaultGroup ? 'Create New Group' : 'New Chat', `
+          <div class="space-y-3">
+            <input id="nc-name" type="text" placeholder="${defaultGroup ? 'Group name' : 'Contact name'}" class="w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none focus:border-sky-400" style="background: var(--bg-input); border-color: var(--border-subtle);" />
+            <input id="nc-phone" type="text" placeholder="${defaultGroup ? 'Members (comma separated)' : 'Phone number or @handle'}" class="w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none focus:border-sky-400" style="background: var(--bg-input); border-color: var(--border-subtle);" />
+            <button id="nc-create-btn" class="w-full py-2.5 rounded-xl text-sm font-semibold text-white" style="background: var(--accent);">${defaultGroup ? 'Create Group' : 'Start Chat'}</button>
+          </div>
+        `);
+        document.getElementById('nc-create-btn')?.addEventListener('click', () => {
+          const name = document.getElementById('nc-name').value.trim();
+          if (!name) return showToast('Enter a name');
+          const info = document.getElementById('nc-phone').value.trim();
+          const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+          const newChat = {
+            id: uid('chat'), name, initials,
+            avatarBg: AVATAR_GRADIENTS[Math.floor(Math.random() * AVATAR_GRADIENTS.length)],
+            email: defaultGroup ? '' : info,
+            members: defaultGroup ? info : '',
+            about: '',
+            isGroup: defaultGroup, pinned: false, muted: false, archived: false, favorite: false, disappearing: false, unread: 0,
+            messages: []
+          };
+          state.chats.unshift(newChat);
+          saveState();
+          closeModal();
+          state.activeTab = 'chats';
+          state.showArchived = false;
+          openChat(newChat.id);
+        });
+      }
+
+      function openNewChannelModal() {
+        openModal('Create Channel', `
+          <div class="space-y-3">
+            <input id="ch-name" type="text" placeholder="Channel name" class="w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none focus:border-sky-400" style="background: var(--bg-input); border-color: var(--border-subtle);" />
+            <input id="ch-desc" type="text" placeholder="Channel description" class="w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none focus:border-sky-400" style="background: var(--bg-input); border-color: var(--border-subtle);" />
+            <button id="ch-create-btn" class="w-full py-2.5 rounded-xl text-sm font-semibold text-white" style="background: var(--accent);">Create Channel</button>
+          </div>
+        `);
+        document.getElementById('ch-create-btn')?.addEventListener('click', () => {
+          const name = document.getElementById('ch-name').value.trim();
+          if (!name) return showToast('Enter a channel name');
+          state.channels.unshift({
+            id: uid('ch'), name,
+            desc: document.getElementById('ch-desc').value.trim(),
+            initials: name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase(),
+            bg: AVATAR_GRADIENTS[Math.floor(Math.random() * AVATAR_GRADIENTS.length)]
+          });
+          saveState();
+          closeModal();
+          state.activeTab = 'updates';
+          renderSidebar();
+          showToast('Channel created');
+        });
+      }
+
+      function openNewCommunityModal() {
+        openModal('New Community', `
+          <div class="space-y-3">
+            <input id="com-name" type="text" placeholder="Community name" class="w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none focus:border-sky-400" style="background: var(--bg-input); border-color: var(--border-subtle);" />
+            <input id="com-desc" type="text" placeholder="Short description" class="w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none focus:border-sky-400" style="background: var(--bg-input); border-color: var(--border-subtle);" />
+            <button id="com-create-btn" class="w-full py-2.5 rounded-xl text-sm font-semibold text-white" style="background: var(--accent);">Create Community</button>
+          </div>
+        `);
+        document.getElementById('com-create-btn')?.addEventListener('click', () => {
+          const name = document.getElementById('com-name').value.trim();
+          if (!name) return showToast('Enter a community name');
+          state.communities.unshift({
+            id: uid('com'), name,
+            desc: document.getElementById('com-desc').value.trim() || 'Community',
+            initials: name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase(),
+            bg: AVATAR_GRADIENTS[Math.floor(Math.random() * AVATAR_GRADIENTS.length)]
+          });
+          saveState();
+          closeModal();
+          state.activeTab = 'communities';
+          renderSidebar();
+          showToast('Community created');
+        });
+      }
+
+      function openEditProfileModal() {
+        openModal('Edit Profile', `
+          <div class="space-y-3">
+            <input id="prof-name" type="text" value="${escapeHtml(state.profile.name)}" placeholder="Display Name" class="w-full px-3.5 py-2 rounded-xl border text-sm outline-none focus:border-sky-400" style="background: var(--bg-input); border-color: var(--border-subtle);" />
+            <input id="prof-about" type="text" value="${escapeHtml(state.profile.about)}" placeholder="About" class="w-full px-3.5 py-2 rounded-xl border text-sm outline-none focus:border-sky-400" style="background: var(--bg-input); border-color: var(--border-subtle);" />
+            <input id="prof-email" type="email" value="${escapeHtml(state.profile.email)}" placeholder="you@gmail.com" class="w-full px-3.5 py-2 rounded-xl border text-sm outline-none focus:border-blue-500" style="background: var(--bg-input); border-color: var(--border-subtle);" />
+            <button id="prof-save-btn" class="w-full py-2.5 rounded-xl text-sm font-semibold text-white" style="background: var(--accent);">Save Profile</button>
+          </div>
+        `);
+        document.getElementById('prof-save-btn')?.addEventListener('click', () => {
+          const name = document.getElementById('prof-name').value.trim();
+          if (!name) return showToast('Name cannot be empty');
+          state.profile.name = name;
+          state.profile.initials = name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+          state.profile.about = document.getElementById('prof-about').value.trim();
+          state.profile.email = document.getElementById('prof-email').value.trim();
+          saveState();
+          applyTheme();
+          closeModal();
+          renderSidebar();
+          showToast('Profile saved');
+        });
+      }
+
+      function openStarredModal() {
+        const items = [];
+        state.chats.forEach(c => c.messages.forEach(m => { if (m.starred) items.push({ chat: c, msg: m }); }));
+        openModal('Starred Messages', items.length === 0
+          ? `<p class="text-sm text-center py-6" style="color: var(--text-muted);">No starred messages yet.</p>`
+          : `<div class="space-y-2.5">${items.map(({ chat, msg }) => `<button data-star-chat="${chat.id}" class="star-jump-btn w-full text-left p-3 rounded-2xl border hover:bg-sky-500/10" style="background: var(--bg-input); border-color: var(--border-subtle);"><div class="flex justify-between text-xs mb-1"><span class="font-semibold" style="color: var(--accent-cyan);">${escapeHtml(chat.name)}</span><span style="color: var(--text-muted);">${escapeHtml(msg.time)}</span></div><div class="text-xs line-clamp-2">${escapeHtml(msg.text || msg.fileName || msg.question || 'Media')}</div></button>`).join('')}</div>`
+        );
+        document.querySelectorAll('.star-jump-btn').forEach(btn => btn.addEventListener('click', () => { closeModal(); state.activeTab = 'chats'; openChat(btn.dataset.starChat); }));
+      }
+
+      function openContactInfoModal() {
+        const chat = state.chats.find(c => c.id === state.activeChatId);
+        if (!chat) return;
+        openModal(chat.isGroup ? 'Group Info' : 'Contact Info', `
+          <div class="flex flex-col items-center text-center pb-3 border-b" style="border-color: var(--border-subtle);">
+            ${avatarHtml(chat.initials, chat.avatarBg, 'w-20 h-20 text-2xl', false)}
+            <h4 class="font-bold text-lg mt-3">${escapeHtml(chat.name)}</h4>
+            <p class="text-xs mt-0.5" style="color: var(--accent-cyan);">${escapeHtml(chat.isGroup ? (chat.members || 'Group') : (chat.email || ''))}</p>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="ci-call-btn" class="p-3 rounded-2xl border flex flex-col items-center gap-1 hover:bg-sky-500/10" style="border-color: var(--border-subtle); color: var(--accent-cyan);"><i data-lucide="phone" class="w-4.5 h-4.5"></i><span class="text-[11px]">Audio</span></button>
+            <button id="ci-video-btn" class="p-3 rounded-2xl border flex flex-col items-center gap-1 hover:bg-sky-500/10" style="border-color: var(--border-subtle); color: var(--accent-cyan);"><i data-lucide="video" class="w-4.5 h-4.5"></i><span class="text-[11px]">Video</span></button>
+            <button id="ci-fav-btn" class="p-3 rounded-2xl border flex flex-col items-center gap-1 hover:bg-sky-500/10" style="border-color: var(--border-subtle); color: ${chat.favorite ? '#FBBF24' : 'var(--accent-cyan)'};"><i data-lucide="heart" class="w-4.5 h-4.5"></i><span class="text-[11px]">${chat.favorite ? 'Favorited' : 'Favorite'}</span></button>
+          </div>
+        `);
+        document.getElementById('ci-call-btn')?.addEventListener('click', () => { closeModal(); startCall(chat.id, false); });
+        document.getElementById('ci-video-btn')?.addEventListener('click', () => { closeModal(); startCall(chat.id, true); });
+        document.getElementById('ci-fav-btn')?.addEventListener('click', () => { chat.favorite = !chat.favorite; saveState(); renderSidebar(); openContactInfoModal(); });
+      }
+
+      async function triggerInstallFlow() {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const res = await deferredInstallPrompt.userChoice;
+          if (res.outcome === 'accepted') {
+            showToast('Howzit installed!');
+            state.settings.installDismissed = true;
+            saveState();
+            updateInstallBanner();
+          }
+          deferredInstallPrompt = null;
+          return;
+        }
+        openModal('Install Howzit on Android', `
+          <div class="space-y-3 text-xs leading-relaxed" style="color: var(--text-secondary);">
+            <p class="text-sm font-medium" style="color: var(--text-primary);">Host this file over HTTPS to install Howzit as a standalone Android app.</p>
+            <ol class="list-decimal pl-5 space-y-2">
+              <li>Deploy <code class="px-1.5 py-0.5 rounded" style="background: var(--bg-input);">index.html</code> over HTTPS (GitHub Pages, Netlify, or Firebase Hosting).</li>
+              <li>Open it in <strong>Chrome on Android</strong>.</li>
+              <li>Tap <strong>⋮ Menu → Add to Home screen → Install</strong>.</li>
+            </ol>
+          </div>
+        `);
+      }
+
+      function copyText(text, okMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+        else fallbackCopy(text, okMsg);
+      }
+      function fallbackCopy(text, okMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast(okMsg); } catch (e) { showToast('Copy failed'); }
+        document.body.removeChild(ta);
+      }
+
+      function toggleTheme() {
+        state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+        if (state.activeTab === 'settings') renderSidebar();
+      }
+
+      function showOnboarding() {
+        const fbStat = document.getElementById('ob-fb-status');
+        if (fbStat) {
+          fbStat.textContent = state.firebaseConfig
+            ? `Firebase ready (${state.firebaseConfig.projectId || 'configured'})`
+            : 'Firebase: Not connected';
+        }
+        document.getElementById('onboarding-screen').classList.remove('hidden');
+      }
+
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          if (document.querySelector(`script[src="${src}"]`)) return resolve();
+          const sc = document.createElement('script');
+          sc.src = src;
+          sc.onload = resolve;
+          sc.onerror = () => reject(new Error('Failed to load ' + src));
+          document.head.appendChild(sc);
+        });
+      }
+
+      async function ensureFirebaseAuth() {
+        if (!state.firebaseConfig || !state.firebaseConfig.apiKey || !state.firebaseConfig.authDomain) {
+          throw new Error('NO_CONFIG');
+        }
+        await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+        await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
+        if (!window.firebase.apps.length) {
+          window.firebase.initializeApp(state.firebaseConfig);
+        }
+        return window.firebase.auth();
+      }
+
+      async function handleGoogleSignIn() {
+        const label = document.getElementById('google-signin-label');
+        if (!state.firebaseConfig) {
+          openFirebaseConfigModal();
+          return;
+        }
+        try {
+          if (label) label.textContent = 'Opening Google Sign-In...';
+          const auth = await ensureFirebaseAuth();
+          const provider = new window.firebase.auth.GoogleAuthProvider();
+          const cred = await auth.signInWithPopup(provider);
+          const user = cred.user;
+          const displayName = user.displayName || user.email.split('@')[0];
+          state.onboarded = true;
+          state.profile = {
+            name: displayName,
+            initials: displayName.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase(),
+            email: user.email || '',
+            photoURL: user.photoURL || '',
+            provider: 'google',
+            about: 'Available on Howzit',
+            avatarBg: AVATAR_GRADIENTS[0]
+          };
+          saveState();
+          document.getElementById('onboarding-screen').classList.add('hidden');
+          applyTheme();
+          renderSidebar();
+          showToast(`Signed in as ${displayName}`);
+        } catch (err) {
+          showToast(err.message === 'NO_CONFIG' ? 'Connect your Firebase config first' : 'Google Sign-In cancelled or blocked');
+        } finally {
+          if (label) label.textContent = 'Continue with Google';
+        }
+      }
+
+      async function handleSignOut() {
+        try {
+          if (state.firebaseConfig && window.firebase && window.firebase.auth) {
+            await window.firebase.auth().signOut();
+          }
+        } catch (e) { /* ignore */ }
+        state.onboarded = false;
+        saveState();
+        showOnboarding();
+        showToast('Signed out');
+      }
+
+      function openFirebaseConfigModal() {
+        const current = state.firebaseConfig ? JSON.stringify(state.firebaseConfig, null, 2) : '';
+        openModal('Connect Firebase Google Auth', `
+          <div class="space-y-3 text-xs leading-relaxed" style="color: var(--text-secondary);">
+            <p>Paste your <strong>Firebase Web App config</strong> JSON below (from Firebase Console → Project Settings → General → Your apps). Enable <strong>Authentication → Sign-in method → Google</strong>.</p>
+            <textarea id="fb-config-input" rows="7" placeholder='{
+  "apiKey": "...",
+  "authDomain": "your-app.firebaseapp.com",
+  "projectId": "your-app",
+  "appId": "..."
+}' class="w-full p-3 rounded-xl border font-mono text-[11px] outline-none focus:border-blue-500" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-primary);">${escapeHtml(current)}</textarea>
+            <div class="flex gap-2">
+              <button id="fb-save-btn" class="flex-1 py-2.5 rounded-xl text-xs font-semibold text-white" style="background: var(--accent);">Save Firebase Config</button>
+              ${state.firebaseConfig ? `<button id="fb-clear-btn" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold border text-rose-400" style="border-color: var(--border-subtle);">Disconnect</button>` : ''}
+            </div>
+            <p class="text-[11px]" style="color: var(--text-muted);">Also add your hosted domain under Firebase Authentication → Settings → Authorized domains.</p>
+          </div>
+        `);
+        document.getElementById('fb-save-btn')?.addEventListener('click', () => {
+          const raw = document.getElementById('fb-config-input').value.trim();
+          try {
+            const parsed = JSON.parse(raw);
+            if (!parsed.apiKey || !parsed.authDomain) throw new Error('Missing keys');
+            state.firebaseConfig = parsed;
+            saveState();
+            closeModal();
+            showOnboarding();
+            if (state.activeTab === 'settings') renderSidebar();
+            showToast('Firebase config saved!');
+          } catch (e) {
+            showToast('Paste valid JSON with apiKey & authDomain');
+          }
+        });
+        document.getElementById('fb-clear-btn')?.addEventListener('click', () => {
+          state.firebaseConfig = null;
+          saveState();
+          closeModal();
+          if (state.activeTab === 'settings') renderSidebar();
+          showToast('Firebase disconnected');
+        });
+      }
+
+      document.getElementById('google-signin-btn').addEventListener('click', handleGoogleSignIn);
+      document.getElementById('ob-fb-config-btn').addEventListener('click', openFirebaseConfigModal);
+
+      document.getElementById('onboarding-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('ob-name').value.trim();
+        const email = document.getElementById('ob-email').value.trim();
+        if (!name || !email) return;
+        state.onboarded = true;
+        state.profile = {
+          name,
+          initials: name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase(),
+          email,
+          photoURL: '',
+          provider: 'email',
+          about: 'Available on Howzit',
+          avatarBg: AVATAR_GRADIENTS[0]
+        };
+        saveState();
+        document.getElementById('onboarding-screen').classList.add('hidden');
+        applyTheme();
+        renderSidebar();
+        showToast(`Welcome, ${name}!`);
+      });
+
+      // Global navigation listeners
+      document.querySelectorAll('[data-nav]').forEach(btn => btn.addEventListener('click', () => { state.activeTab = btn.dataset.nav; state.showArchived = false; saveState(); renderSidebar(); }));
+      document.getElementById('sidebar-fab').addEventListener('click', () => {
+        if (state.activeTab === 'chats') openNewChatModal(false);
+        else if (state.activeTab === 'updates') openNewStatusModal();
+        else if (state.activeTab === 'communities') openNewCommunityModal();
+        else if (state.activeTab === 'calls') {
+          if (state.chats[0]) startCall(state.chats[0].id, false);
+          else openNewChatModal(false);
+        }
+      });
+
+      document.getElementById('chat-back-btn').addEventListener('click', () => document.getElementById('app-shell').classList.remove('mobile-chat-open'));
+      document.getElementById('chat-contact-trigger').addEventListener('click', openContactInfoModal);
+      document.getElementById('chat-voice-btn').addEventListener('click', () => startCall(state.activeChatId, false));
+      document.getElementById('chat-video-btn').addEventListener('click', () => startCall(state.activeChatId, true));
+      document.getElementById('reply-bar-cancel').addEventListener('click', () => { replyDraft = null; updateReplyBar(); });
+
+      document.getElementById('chat-search-btn').addEventListener('click', () => {
+        const bar = document.getElementById('in-chat-search-bar');
+        const hidden = bar.classList.contains('hidden');
+        bar.classList.toggle('hidden', !hidden);
+        bar.classList.toggle('flex', hidden);
+        if (hidden) document.getElementById('in-chat-search-input').focus();
+        else { activeChatSearch = ''; renderMessages(); }
+      });
+      document.getElementById('in-chat-search-input').addEventListener('input', (e) => { activeChatSearch = e.target.value; renderMessages(); });
+      document.getElementById('in-chat-search-close').addEventListener('click', () => {
+        activeChatSearch = '';
+        document.getElementById('in-chat-search-input').value = '';
+        document.getElementById('in-chat-search-bar').classList.add('hidden');
+        document.getElementById('in-chat-search-bar').classList.remove('flex');
+        renderMessages();
+      });
+
+      const msgArea = document.getElementById('messages-area');
+      const scrollBtn = document.getElementById('scroll-bottom-btn');
+      msgArea.addEventListener('scroll', () => scrollBtn.classList.toggle('hidden', msgArea.scrollHeight - msgArea.scrollTop - msgArea.clientHeight < 180));
+      scrollBtn.addEventListener('click', () => msgArea.scrollTo({ top: msgArea.scrollHeight, behavior: 'smooth' }));
+
+      const sideMenu = document.getElementById('sidebar-menu-dropdown');
+      const chatMenu = document.getElementById('chat-menu-dropdown');
+      document.getElementById('sidebar-menu-btn').addEventListener('click', (e) => { e.stopPropagation(); chatMenu.classList.add('hidden'); sideMenu.classList.toggle('hidden'); });
+      document.getElementById('chat-menu-btn').addEventListener('click', (e) => { e.stopPropagation(); sideMenu.classList.add('hidden'); chatMenu.classList.toggle('hidden'); });
+
+      document.querySelectorAll('[data-menu]').forEach(btn => btn.addEventListener('click', () => {
+        sideMenu.classList.add('hidden');
+        const m = btn.dataset.menu;
+        if (m === 'new-chat') openNewChatModal(false);
+        else if (m === 'new-group') openNewChatModal(true);
+        else if (m === 'new-channel') openNewChannelModal();
+        else if (m === 'new-community') openNewCommunityModal();
+        else if (m === 'starred') openStarredModal();
+        else if (m === 'install') triggerInstallFlow();
+        else if (m === 'settings') { state.activeTab = 'settings'; renderSidebar(); }
+      }));
+
+      document.querySelectorAll('[data-cmenu]').forEach(btn => btn.addEventListener('click', () => {
+        chatMenu.classList.add('hidden');
+        const chat = state.chats.find(c => c.id === state.activeChatId);
+        if (!chat) return;
+        const m = btn.dataset.cmenu;
+        if (m === 'info') openContactInfoModal();
+        else if (m === 'pin') { chat.pinned = !chat.pinned; showToast(chat.pinned ? 'Chat pinned' : 'Chat unpinned'); }
+        else if (m === 'mute') { chat.muted = !chat.muted; showToast(chat.muted ? 'Notifications muted' : 'Notifications unmuted'); }
+        else if (m === 'disappearing') { chat.disappearing = !chat.disappearing; showToast(chat.disappearing ? 'Disappearing msgs on' : 'Disappearing msgs off'); }
+        else if (m === 'archive') { chat.archived = !chat.archived; showToast(chat.archived ? 'Chat archived' : 'Chat unarchived'); }
+        else if (m === 'clear') { chat.messages = []; showToast('Chat cleared'); }
+        else if (m === 'delete-chat') {
+          state.chats = state.chats.filter(c => c.id !== chat.id);
+          state.activeChatId = null;
+          document.getElementById('chat-room').classList.add('hidden');
+          document.getElementById('welcome-screen').classList.remove('hidden');
+          document.getElementById('app-shell').classList.remove('mobile-chat-open');
+          showToast('Chat deleted');
+        }
+        saveState();
+        if (state.activeChatId) { renderChatHeader(chat); renderMessages(); }
+        renderSidebar();
+      }));
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#sidebar-menu-dropdown') && !e.target.closest('#sidebar-menu-btn')) sideMenu.classList.add('hidden');
+        if (!e.target.closest('#chat-menu-dropdown') && !e.target.closest('#chat-menu-btn')) chatMenu.classList.add('hidden');
+        if (!e.target.closest('#emoji-popover') && !e.target.closest('#composer-emoji-btn')) emojiPop.classList.add('hidden');
+        if (!e.target.closest('#attach-popover') && !e.target.closest('#composer-attach-btn')) attachPop.classList.add('hidden');
+      });
+
+      document.getElementById('header-camera-btn').addEventListener('click', openNewStatusModal);
+      document.getElementById('header-theme-btn').addEventListener('click', toggleTheme);
+      document.getElementById('rail-theme-btn').addEventListener('click', toggleTheme);
+      document.getElementById('rail-install-btn').addEventListener('click', triggerInstallFlow);
+      document.getElementById('rail-starred-btn').addEventListener('click', openStarredModal);
+      document.getElementById('rail-profile-btn').addEventListener('click', () => { state.activeTab = 'settings'; renderSidebar(); });
+      document.getElementById('brand-btn').addEventListener('click', () => { state.activeTab = 'chats'; renderSidebar(); });
+      document.getElementById('welcome-new-chat-btn').addEventListener('click', () => openNewChatModal(false));
+      document.getElementById('welcome-new-group-btn').addEventListener('click', () => openNewChatModal(true));
+      document.getElementById('banner-install-btn').addEventListener('click', triggerInstallFlow);
+      document.getElementById('banner-close-btn').addEventListener('click', () => { state.settings.installDismissed = true; saveState(); updateInstallBanner(); });
+
+      // Init
+      applyTheme();
+      updateInstallBanner();
+      renderSidebar();
+      if (!state.onboarded) showOnboarding();
+      lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
